@@ -52,6 +52,7 @@ test("refresh renders actual changes and explains when snapshots cannot be compa
     const element = () => ({ children: [], append(...children) { this.children.push(...children); },
         replaceChildren(...children) { this.children = children; } });
     context.document.createElement = element;
+    context.formatNumber = String;
     context.changesElement = element();
     vm.runInContext('chargerElements["charger-changes"] = changesElement', context);
     context.t = (key, vars = {}) => `${key}${vars.count === undefined ? "" : ` ${vars.count}`}`;
@@ -65,7 +66,7 @@ test("refresh renders actual changes and explains when snapshots cannot be compa
     assert.equal(countyHeading.textContent, "chargers_county_unknown");
     assert.deepEqual(sections.map(section => section.children[0].textContent),
         ["chargers_changes_added 1", "chargers_changes_removed 1", "chargers_changes_unavailable 1", "chargers_changes_prices 1"]);
-    assert.match(sections[3].children[1].children[0].textContent, /100.*150/);
+    assert.match(sections[3].children[1].children[0].children[0].children[0].textContent, /100.*150/);
     failPricing = true;
     await context.loadChargerCatalog(true);
     assert.equal(context.changesElement.children.at(-1).textContent, "chargers_changes_prices_unavailable");
