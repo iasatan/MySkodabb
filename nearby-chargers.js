@@ -135,6 +135,54 @@ async function setChargerCatalog(catalog, fetchedAt, source, persist = true, set
     return saved;
 }
 
+function chargerChangeDetails(charger, currencyCode) {
+    const money = new Intl.NumberFormat(getLocale(), { style: "currency", currency: currencyCode, maximumFractionDigits: 2 });
+    const price = value => typeof value === "number" ? `${money.format(value)}/kWh` : t("chargers_price_unknown");
+    const fee = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? money.format(value) : null;
+    const rows = [
+        ["chargers_detail_name", `${charger.name} [${charger.id}]`],
+        ["chargers_detail_operator", charger.operatorName],
+        ["chargers_detail_county", charger.county],
+        ["chargers_detail_location", NearbyChargers.validPosition({ latitude: charger.lat, longitude: charger.lng })
+            ? `${Number(charger.lat).toFixed(5)}, ${Number(charger.lng).toFixed(5)}` : null],
+        ["chargers_detail_status", [charger.status, charger.openNow === true ? t("chargers_open") : null].filter(Boolean).join(" \u00b7 ") || t("chargers_unknown")],
+        ["chargers_detail_card", t(charger.acceptsBankCard ? "chargers_card_yes" : "chargers_card_no")],
+        ["chargers_detail_connectors", (charger.connectors || []).map(connector =>
+            `${connector.type ?? "?"}${connector.powerKw ? ` ${formatNumber(connector.powerKw)} kW` : ""}: ${price(connector.pricePerKwh)}`).join("; ")
+            || (charger.pricePerKwh === undefined ? null : price(charger.pricePerKwh))],
+        ["chargers_detail_fees", [["chargers_start_fee", charger.extraFees?.startFee], ["chargers_card_hold", charger.extraFees?.startBlock],
+            ["chargers_idle_fee", charger.extraFees?.idle], ["chargers_parking_fee", charger.extraFees?.parking]]
+            .filter(([, value]) => fee(value) !== null).map(([key, value]) => `${t(key)}: ${fee(value)}`).join(" \u00b7 ") || t("chargers_fees_unknown")]
+    ];
+    const list = document.createElement("dl");
+    list.className = "charger-change-info";
+    for (const [key, value] of rows) {
+        if (!value) continue;
+        const term = document.createElement("dt");
+        term.textContent = t(key);
+        const description = document.createElement("dd");
+        description.textContent = value;
+        list.append(term, description);
+    }
+    if (NearbyChargers.validPosition({ latitude: charger.lat, longitude: charger.lng })) {
+        const links = document.createElement("div");
+        links.className = "link-row";
+        for (const [key, href] of [["chargers_detail_map", `https://www.google.com/maps/search/?api=1&query=${charger.lat},${charger.lng}`],
+            ["chargers_details", `https://elmob.hu/otpr?charger=${encodeURIComponent(charger.id)}`]]) {
+            const link = document.createElement("a");
+            link.href = href;
+            link.textContent = t(key);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            links.append(link);
+        }
+        const wrapper = document.createElement("div");
+        wrapper.append(list, links);
+        return wrapper;
+    }
+    return list;
+}
+
 function renderChargerChanges(previous, current, comparable) {
     const container = chargerElements["charger-changes"];
     container.replaceChildren();
@@ -178,7 +226,12 @@ function renderChargerChanges(previous, current, comparable) {
             const list = document.createElement("ul");
             for (const item of items) {
                 const entry = document.createElement("li");
-                entry.textContent = describe(item);
+                const detail = document.createElement("details");
+                detail.className = "charger-change-detail";
+                const label = document.createElement("summary");
+                label.textContent = describe(item);
+                detail.append(label, chargerChangeDetails(item.charger ?? item, current.currency));
+                entry.append(detail);
                 list.append(entry);
             }
             details.append(summary, list);

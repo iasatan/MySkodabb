@@ -65,4 +65,7 @@
     .charger-filters .field:has(#charger-connector), .charger-filters .checkbox, .charger-filters .btn { grid-column: 1 / -1; }
     .charger-item { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
     .charger-item.homeward { padding-left: calc(1rem - 3px); }
-}
+}.charger-change-detail summary { cursor: pointer; }
+.charger-change-info { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .4rem 0; font-size: .85rem; }
+.charger-change-info dt { color: var(--muted); }
+.charger-change-info dd { margin: 0; overflow-wrap: anywhere; }
