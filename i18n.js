@@ -575,6 +575,68 @@ Object.assign(TRANSLATIONS.hu, {
     chargers_details: "Árak és töltőrészletek"
 });
 
+Object.assign(TRANSLATIONS.hu, {
+    nav_relative: "Rokonkalkulátor",
+    rel_title: "Rokonkalkulátor",
+    rel_lead: "Megéri kilátogatni a rokonhoz? Megmondom, hogy az ott töltött idő alatt visszatöltöd-e az odavezető út energiáját.",
+    rel_address: "Rokon címe",
+    rel_distance: "Távolság az autótól (km)",
+    rel_btn_distance: "Távolság számítása az autó helyzete alapján",
+    rel_round_trip: "Oda-vissza (dupla táv)",
+    rel_stay_hours: "Ott tartózkodás (óra)",
+    rel_stay_minutes: "Ott tartózkodás (perc)",
+    rel_amps: "Töltési sebesség (A)",
+    rel_phases: "Fázisok száma",
+    rel_phase_1: "1 fázis (230 V)",
+    rel_phase_3: "3 fázis (400 V)",
+    rel_btn_calc: "Számítás",
+    rel_address_missing: "Add meg a rokon címét.",
+    rel_address_not_found: "A cím nem található.",
+    rel_geocode_failed: "A cím keresése nem sikerült.",
+    rel_fetching: "Távolság számítása…",
+    rel_distance_hint: "Útvonal az autótól: {distance} km (egy irány).",
+    rel_invalid: "Adj meg érvényes távolságot, időt és töltési sebességet.",
+    rel_power: "Töltési teljesítmény: {kw} kW (akkuba kerülő: {eff} kW)",
+    rel_trip_energy: "Az út energiaigénye: {kwh} kWh ({km} km)",
+    rel_charged: "Ennyi idő alatt betöltött energia: {kwh} kWh",
+    rel_worth: "Megéri: a töltés fedezi az út energiáját, és {kwh} kWh nyereséged marad.",
+    rel_not_worth: "Nem éri meg ennyi idő alatt: {kwh} kWh-val kevesebbet töltesz, mint amennyit az út fogyaszt.",
+    rel_break_even: "Megéri ennyi idő után: {time}.",
+    rel_duration_hm: "{hours} óra {minutes} perc",
+    rel_duration_m: "{minutes} perc"
+});
+
+Object.assign(TRANSLATIONS.en, {
+    nav_relative: "Relative calculator",
+    rel_title: "Relative calculator",
+    rel_lead: "Is visiting a relative worth it? See whether charging during your stay recovers the energy used to get there.",
+    rel_address: "Relative's address",
+    rel_distance: "Distance from the car (km)",
+    rel_btn_distance: "Calculate distance from the car's position",
+    rel_round_trip: "Round trip (double distance)",
+    rel_stay_hours: "Time there (hours)",
+    rel_stay_minutes: "Time there (minutes)",
+    rel_amps: "Charging current (A)",
+    rel_phases: "Number of phases",
+    rel_phase_1: "1 phase (230 V)",
+    rel_phase_3: "3 phases (400 V)",
+    rel_btn_calc: "Calculate",
+    rel_address_missing: "Enter the relative's address.",
+    rel_address_not_found: "Address not found.",
+    rel_geocode_failed: "Address lookup failed.",
+    rel_fetching: "Calculating distance…",
+    rel_distance_hint: "Route from the car: {distance} km (one way).",
+    rel_invalid: "Enter a valid distance, time and charging current.",
+    rel_power: "Charging power: {kw} kW (into the battery: {eff} kW)",
+    rel_trip_energy: "Energy needed for the trip: {kwh} kWh ({km} km)",
+    rel_charged: "Energy charged during the stay: {kwh} kWh",
+    rel_worth: "Worth it: charging covers the trip energy, leaving {kwh} kWh surplus.",
+    rel_not_worth: "Not worth it for this duration: you charge {kwh} kWh less than the trip uses.",
+    rel_break_even: "It becomes worth it after: {time}.",
+    rel_duration_hm: "{hours} h {minutes} min",
+    rel_duration_m: "{minutes} min"
+});
+
 const CURRENCY_UNITS = {
     HUF: { fuel: "Ft/l", elec: "Ft/kWh" },
     EUR: { fuel: "€/l", elec: "€/kWh" },
