@@ -44,10 +44,6 @@ function optionalNonnegativeNumber(value) {
     return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
-function normalizedChargerFilters(value) {
-    return Array.isArray(value) ? [...new Set(value.filter(item => typeof item === "string").map(item => item.trim()).filter(Boolean))].sort() : [];
-}
-
 function loadSkodaSettings() {
     try {
         const raw = localStorage.getItem(SKODA_STORAGE_KEY);
@@ -64,9 +60,7 @@ function loadSkodaSettings() {
             evKwhPer100Km: positiveNumberOrDefault(parsed.evKwhPer100Km, DEFAULT_EV_KWH_PER_100_KM),
             fuelPrice: optionalNonnegativeNumber(parsed.fuelPrice),
             language: supportedOrDefault(parsed.language, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE),
-            currency: supportedOrDefault(parsed.currency, SUPPORTED_CURRENCIES, DEFAULT_CURRENCY),
-            chargerTypes: normalizedChargerFilters(parsed.chargerTypes),
-            chargerCounties: normalizedChargerFilters(parsed.chargerCounties)
+            currency: supportedOrDefault(parsed.currency, SUPPORTED_CURRENCIES, DEFAULT_CURRENCY)
         };
     } catch {
         return {
@@ -81,9 +75,7 @@ function loadSkodaSettings() {
             evKwhPer100Km: DEFAULT_EV_KWH_PER_100_KM,
             fuelPrice: null,
             language: DEFAULT_LANGUAGE,
-            currency: DEFAULT_CURRENCY,
-            chargerTypes: [],
-            chargerCounties: []
+            currency: DEFAULT_CURRENCY
         };
     }
 }
@@ -96,10 +88,7 @@ function trimTrailingSlashes(value) {
     return value.slice(0, end);
 }
 
-function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer100Km, fuelTankLitres, evKwhPer100Km, fuelPrice, language, currency, chargerTypes, chargerCounties }, { preserveChargerCache = false } = {}) {
-    const previous = loadSkodaSettings();
-    const types = normalizedChargerFilters(chargerTypes);
-    const counties = normalizedChargerFilters(chargerCounties);
+function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer100Km, fuelTankLitres, evKwhPer100Km, fuelPrice, language, currency }) {
     const selectedCurrency = supportedOrDefault(currency, SUPPORTED_CURRENCIES, DEFAULT_CURRENCY);
     localStorage.setItem(
         SKODA_STORAGE_KEY,
@@ -115,25 +104,22 @@ function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer
             evKwhPer100Km: positiveNumberOrDefault(evKwhPer100Km, DEFAULT_EV_KWH_PER_100_KM),
             fuelPrice: optionalNonnegativeNumber(fuelPrice),
             language: supportedOrDefault(language, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE),
-            currency: selectedCurrency,
-            chargerTypes: types,
-            chargerCounties: counties
+            currency: selectedCurrency
         })
     );
-    if (!preserveChargerCache && (JSON.stringify(previous.chargerTypes) !== JSON.stringify(types) ||
-        JSON.stringify(previous.chargerCounties) !== JSON.stringify(counties) || previous.currency !== selectedCurrency)) {
-        localStorage.removeItem("myskodabb.chargers.v1");
-        try { indexedDB.deleteDatabase("myskodabb-chargers"); } catch {}
-    }
 }
 
 function clearSkodaSettings() {
     localStorage.removeItem(SKODA_STORAGE_KEY);
     localStorage.removeItem(SKODA_CACHE_KEY);
     localStorage.removeItem(SKODA_DEMO_CACHE_KEY);
-    localStorage.removeItem("myskodabb.chargers.v1");
-    try { indexedDB.deleteDatabase("myskodabb-chargers"); } catch {}
 }
+
+// Cleanup of data left by the nearby chargers page that moved to a separate PWA.
+try {
+    localStorage.removeItem("myskodabb.chargers.v1");
+    indexedDB.deleteDatabase("myskodabb-chargers");
+} catch {}
 
 function readCachedVehicle(vin, cacheKey = SKODA_CACHE_KEY) {
     try {
