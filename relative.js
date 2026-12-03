@@ -12,6 +12,9 @@ const relAmps = document.getElementById("rel-amps");
 const relPhases = document.getElementById("rel-phases");
 const relRouteBtn = document.getElementById("rel-route");
 const relRouteHint = document.getElementById("rel-route-hint");
+const relSaved = document.getElementById("rel-saved");
+const relName = document.getElementById("rel-name");
+const relSaveHint = document.getElementById("rel-save-hint");
 const relResult = document.getElementById("rel-result");
 
 function relNum(value, digits = 1) {
@@ -143,3 +146,69 @@ relForm.addEventListener("input", () => {
 });
 
 relLoad();
+
+const RELATIVES_KEY = "myskodabb.relatives.v1";
+
+function relReadList() {
+    try {
+        const list = JSON.parse(localStorage.getItem(RELATIVES_KEY));
+        return Array.isArray(list) ? list.filter(r => r && typeof r.name === "string") : [];
+    } catch {
+        return [];
+    }
+}
+
+function relRenderList(selectedName = "") {
+    const list = relReadList();
+    relSaved.replaceChildren(new Option(t("rel_saved_none"), ""));
+    for (const r of list) relSaved.add(new Option(r.name, r.name));
+    relSaved.value = list.some(r => r.name === selectedName) ? selectedName : "";
+}
+
+document.getElementById("rel-save").addEventListener("click", () => {
+    const name = relName.value.trim();
+    relSaveHint.className = "hint";
+    if (!name) {
+        relSaveHint.className = "hint error";
+        relSaveHint.textContent = t("rel_name_missing");
+        return;
+    }
+    const entry = { name, address: relAddress.value.trim(), amps: relAmps.value, phases: relPhases.value };
+    const list = relReadList().filter(r => r.name !== name);
+    list.push(entry);
+    list.sort((a, b) => a.name.localeCompare(b.name, getLocale()));
+    try {
+        localStorage.setItem(RELATIVES_KEY, JSON.stringify(list));
+    } catch {
+        relSaveHint.className = "hint error";
+        relSaveHint.textContent = t("rel_save_failed");
+        return;
+    }
+    relRenderList(name);
+    relSaveHint.textContent = t("rel_saved_done", { name });
+});
+
+relSaved.addEventListener("change", () => {
+    const entry = relReadList().find(r => r.name === relSaved.value);
+    if (!entry) return;
+    relName.value = entry.name;
+    relAddress.value = entry.address ?? "";
+    if (entry.amps !== undefined) relAmps.value = entry.amps;
+    if (entry.phases) relPhases.value = entry.phases;
+    relRouteHint.textContent = "";
+    relSave();
+    if (!relResult.hidden) relCalculate();
+});
+
+document.getElementById("rel-delete").addEventListener("click", () => {
+    if (!relSaved.value) return;
+    const name = relSaved.value;
+    try {
+        localStorage.setItem(RELATIVES_KEY, JSON.stringify(relReadList().filter(r => r.name !== name)));
+    } catch {}
+    relRenderList();
+    relSaveHint.className = "hint";
+    relSaveHint.textContent = t("rel_deleted", { name });
+});
+
+relRenderList();

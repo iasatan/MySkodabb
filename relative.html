@@ -32,6 +32,17 @@
 
     <form id="rel-form" class="panel" novalidate>
         <div class="field">
+            <label for="rel-saved" data-i18n="rel_saved">Mentett rokonok</label>
+            <select id="rel-saved"></select>
+            <button type="button" id="rel-delete" class="link-btn" data-i18n="rel_btn_delete">Kijelölt törlése</button>
+        </div>
+        <div class="field">
+            <label for="rel-name" data-i18n="rel_name">Név</label>
+            <input type="text" id="rel-name" autocomplete="off" />
+            <button type="button" id="rel-save" class="link-btn" data-i18n="rel_btn_save">Mentés rokonként</button>
+            <p class="hint" id="rel-save-hint" aria-live="polite"></p>
+        </div>
+        <div class="field">
             <label for="rel-address" data-i18n="rel_address">Rokon címe</label>
             <input type="text" id="rel-address" autocomplete="street-address" />
         </div>
