@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Rokonkalkulátor | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="calculator.html" data-i18n="nav_calculator">Töltés kalkulátor</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page">
+    <h1 data-i18n="rel_title">Rokonkalkulátor</h1>
+    <p class="lead" data-i18n="rel_lead">Megéri kilátogatni a rokonhoz?</p>
+
+    <form id="rel-form" class="panel" novalidate>
+        <div class="field">
+            <label for="rel-address" data-i18n="rel_address">Rokon címe</label>
+            <input type="text" id="rel-address" autocomplete="street-address" />
+        </div>
+        <div class="field">
+            <label for="rel-distance" data-i18n="rel_distance">Távolság az autótól (km)</label>
+            <input type="number" id="rel-distance" min="0" step="0.1" value="0" required />
+            <button type="button" id="rel-route" class="link-btn" data-i18n="rel_btn_distance">Távolság számítása az autó helyzete alapján</button>
+            <p class="hint" id="rel-route-hint" aria-live="polite"></p>
+        </div>
+        <div class="field">
+            <label><input type="checkbox" id="rel-round-trip" /> <span data-i18n="rel_round_trip">Oda-vissza (dupla táv)</span></label>
+        </div>
+        <div class="field">
+            <label for="rel-hours" data-i18n="rel_stay_hours">Ott tartózkodás (óra)</label>
+            <input type="number" id="rel-hours" min="0" step="1" value="2" required />
+        </div>
+        <div class="field">
+            <label for="rel-minutes" data-i18n="rel_stay_minutes">Ott tartózkodás (perc)</label>
+            <input type="number" id="rel-minutes" min="0" max="59" step="1" value="0" required />
+        </div>
+        <div class="field">
+            <label for="rel-amps" data-i18n="rel_amps">Töltési sebesség (A)</label>
+            <input type="number" id="rel-amps" min="0" step="0.1" value="10" required />
+        </div>
+        <div class="field">
+            <label for="rel-phases" data-i18n="rel_phases">Fázisok száma</label>
+            <select id="rel-phases">
+                <option value="1" data-i18n="rel_phase_1" selected>1 fázis (230 V)</option>
+                <option value="3" data-i18n="rel_phase_3">3 fázis (400 V)</option>
+            </select>
+        </div>
+        <button class="btn" type="submit" data-i18n="rel_btn_calc">Számítás</button>
+    </form>
+
+    <section id="rel-result" class="result" hidden></section>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="relative.js"></script>
+</body>
+</html>

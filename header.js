@@ -9,6 +9,15 @@ if (primaryNav && !primaryNav.querySelector('a[href="nearby-chargers.html"]')) {
     primaryNav.insertBefore(chargersLink, primaryNav.querySelector('a[href="statistics.html"]'));
 }
 
+if (primaryNav && !primaryNav.querySelector('a[href="relative.html"]')) {
+    const relativeLink = document.createElement("a");
+    relativeLink.href = "relative.html";
+    relativeLink.dataset.i18n = "nav_relative";
+    relativeLink.textContent = t("nav_relative");
+    if (location.pathname.endsWith("/relative.html")) relativeLink.classList.add("active");
+    primaryNav.insertBefore(relativeLink, primaryNav.querySelector('a[href="statistics.html"]'));
+}
+
 if (isDemoMode()) {
     const notice = document.createElement("p");
     notice.className = "hint demo-notice";
