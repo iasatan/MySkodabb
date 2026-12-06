@@ -10,6 +10,6 @@ test("gross price includes start fee and parking after the free hours", () => {
 });
 
 test("charger link prefills the cheapest connector and fees", () => {
-    const url = gross.fromCharger({ connectors: [{ pricePerKwh: 120, powerKw: 50 }, { pricePerKwh: 90, powerKw: 22 }], extraFees: { startFee: 150, parking: 400 } });
-    assert.equal(url, "gross.html?price=90&chargerKw=22&start=150&parking=400");
+    const url = gross.fromCharger({ name: "Parkl", connectors: [{ pricePerKwh: 120, powerKw: 50 }, { pricePerKwh: 90, powerKw: 22 }], extraFees: { startFee: 150, parking: 400 } });
+    assert.equal(url, "gross.html?name=Parkl&price=90&chargerKw=22&start=150&parking=400");
 });

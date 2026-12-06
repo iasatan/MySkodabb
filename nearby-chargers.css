@@ -69,3 +69,15 @@
 .charger-change-info { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .4rem 0; font-size: .85rem; }
 .charger-change-info dt { color: var(--muted); }
 .charger-change-info dd { margin: 0; overflow-wrap: anywhere; }
+
+.gross-page .back-link { color: var(--emerald); font-size: .95rem; }
+.gross-page .eyebrow { margin: .6rem 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.gross-page h1 { margin: .2rem 0 .4rem; color: var(--emerald); }
+.gross-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; margin-top: 1rem; }
+.gross-grid .field { margin: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem; }
+.gross-grid label { font-weight: 700; color: var(--emerald); font-size: .9rem; }
+.gross-grid input { width: 100%; box-sizing: border-box; padding: .8rem; border: 1px solid #cdd6d2; border-radius: 10px; background: #fff; font-size: 1.05rem; }
+.gross-result { margin-top: 1.5rem; }
+.gross-result h2 { color: var(--emerald); }
+.gross-result .charger-metrics { gap: 1rem 1rem; }
+.gross-result .charger-metrics dd { font-size: 1.2rem; }
