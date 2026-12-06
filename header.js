@@ -1,12 +1,9 @@
 const navToggle = document.querySelector(".nav-toggle");
 const primaryNav = document.querySelector("#primary-nav");
 
-const NEARBY_CHARGERS_URL = "https://iasatan.github.io/Nearby-Chargers/";
-if (primaryNav && !primaryNav.querySelector(`a[href="${NEARBY_CHARGERS_URL}"]`)) {
+if (primaryNav && !primaryNav.querySelector('a[href="nearby-chargers.html"]')) {
     const chargersLink = document.createElement("a");
-    chargersLink.href = NEARBY_CHARGERS_URL;
-    chargersLink.target = "_blank";
-    chargersLink.rel = "noopener";
+    chargersLink.href = "nearby-chargers.html";
     chargersLink.dataset.i18n = "nav_chargers";
     chargersLink.textContent = t("nav_chargers");
     primaryNav.insertBefore(chargersLink, primaryNav.querySelector('a[href="statistics.html"]'));
