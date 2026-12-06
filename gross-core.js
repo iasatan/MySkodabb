@@ -23,6 +23,7 @@
         const priced = (charger.connectors || []).filter(connector => Number.isFinite(connector.pricePerKwh))
             .sort((first, second) => first.pricePerKwh - second.pricePerKwh || (second.powerKw ?? 0) - (first.powerKw ?? 0))[0];
         const params = new URLSearchParams();
+        if (charger.name) params.set("name", charger.name);
         const price = priced?.pricePerKwh ?? charger.pricePerKwh;
         if (Number.isFinite(price)) params.set("price", String(price));
         if (Number.isFinite(priced?.powerKw)) params.set("chargerKw", String(priced.powerKw));
