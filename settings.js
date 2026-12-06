@@ -40,6 +40,17 @@ parkingConvenienceFeeInput.value = current.parkingConvenienceFee ?? "";
 populateSelect(languageInput, SUPPORTED_LANGUAGES, current.language);
 populateSelect(currencyInput, SUPPORTED_CURRENCIES, current.currency);
 
+const themeInput = document.getElementById("theme");
+for (const theme of SKODA_THEMES) {
+    const el = document.createElement("option");
+    el.value = theme;
+    el.textContent = t(`theme_${theme}`);
+    el.selected = theme === loadTheme();
+    themeInput.appendChild(el);
+}
+// A téma azonnal érvényesül, mentés nélkül is.
+themeInput.addEventListener("change", () => saveTheme(themeInput.value));
+
 function renderFuelPriceLabel() {
     document.getElementById("settings-fuel-price-label").textContent = t("label_fuelPrice", { unit: `${currencyInput.value}/l` });
 }
