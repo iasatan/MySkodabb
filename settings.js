@@ -9,6 +9,7 @@ const evKwhPer100KmInput = document.getElementById("evKwhPer100Km");
 const fuelPriceInput = document.getElementById("fuelPrice");
 const maxChargeKwInput = document.getElementById("maxChargeKw");
 const parkingFeePerHourInput = document.getElementById("parkingFeePerHour");
+const parkingConvenienceFeeInput = document.getElementById("parkingConvenienceFee");
 const languageInput = document.getElementById("language");
 const currencyInput = document.getElementById("currency");
 const statusBox = document.getElementById("settings-status");
@@ -35,6 +36,7 @@ evKwhPer100KmInput.value = current.evKwhPer100Km;
 fuelPriceInput.value = current.fuelPrice ?? "";
 maxChargeKwInput.value = current.maxChargeKw ?? "";
 parkingFeePerHourInput.value = current.parkingFeePerHour ?? "";
+parkingConvenienceFeeInput.value = current.parkingConvenienceFee ?? "";
 populateSelect(languageInput, SUPPORTED_LANGUAGES, current.language);
 populateSelect(currencyInput, SUPPORTED_CURRENCIES, current.currency);
 
@@ -78,6 +80,7 @@ function currentFormValues() {
         fuelPrice: fuelPriceInput.value,
         maxChargeKw: maxChargeKwInput.value,
         parkingFeePerHour: parkingFeePerHourInput.value,
+        parkingConvenienceFee: parkingConvenienceFeeInput.value,
         language: languageInput.value,
         currency: currencyInput.value,
         chargerTypes: loadSkodaSettings().chargerTypes,
@@ -98,7 +101,7 @@ settingsForm.addEventListener("submit", (event) => {
         showStatus(t("consumption_values_invalid"), "error");
         return;
     }
-    if ([fuelPriceInput, maxChargeKwInput, parkingFeePerHourInput].some((input) =>
+    if ([fuelPriceInput, maxChargeKwInput, parkingFeePerHourInput, parkingConvenienceFeeInput].some((input) =>
         input.value !== "" && (!Number.isFinite(Number(input.value)) || Number(input.value) < 0))) {
         showStatus(t("error_invalid_inputs"), "error");
         return;

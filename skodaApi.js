@@ -70,6 +70,7 @@ function loadSkodaSettings() {
             fuelPrice: optionalNonnegativeNumber(parsed.fuelPrice),
             maxChargeKw: optionalPositiveNumber(parsed.maxChargeKw),
             parkingFeePerHour: optionalNonnegativeNumber(parsed.parkingFeePerHour),
+            parkingConvenienceFee: optionalNonnegativeNumber(parsed.parkingConvenienceFee),
             language: supportedOrDefault(parsed.language, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE),
             currency: supportedOrDefault(parsed.currency, SUPPORTED_CURRENCIES, DEFAULT_CURRENCY),
             chargerTypes: normalizedChargerFilters(parsed.chargerTypes),
@@ -89,6 +90,7 @@ function loadSkodaSettings() {
             fuelPrice: null,
             maxChargeKw: null,
             parkingFeePerHour: null,
+            parkingConvenienceFee: null,
             language: DEFAULT_LANGUAGE,
             currency: DEFAULT_CURRENCY,
             chargerTypes: [],
@@ -105,7 +107,7 @@ function trimTrailingSlashes(value) {
     return value.slice(0, end);
 }
 
-function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer100Km, fuelTankLitres, evKwhPer100Km, fuelPrice, maxChargeKw, parkingFeePerHour, language, currency, chargerTypes, chargerCounties }, { preserveChargerCache = false } = {}) {
+function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer100Km, fuelTankLitres, evKwhPer100Km, fuelPrice, maxChargeKw, parkingFeePerHour, parkingConvenienceFee, language, currency, chargerTypes, chargerCounties }, { preserveChargerCache = false } = {}) {
     const previous = loadSkodaSettings();
     const types = normalizedChargerFilters(chargerTypes);
     const counties = normalizedChargerFilters(chargerCounties);
@@ -125,6 +127,7 @@ function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer
             fuelPrice: optionalNonnegativeNumber(fuelPrice),
             maxChargeKw: optionalPositiveNumber(maxChargeKw === undefined ? previous.maxChargeKw : maxChargeKw),
             parkingFeePerHour: optionalNonnegativeNumber(parkingFeePerHour === undefined ? previous.parkingFeePerHour : parkingFeePerHour),
+            parkingConvenienceFee: optionalNonnegativeNumber(parkingConvenienceFee === undefined ? previous.parkingConvenienceFee : parkingConvenienceFee),
             language: supportedOrDefault(language, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE),
             currency: selectedCurrency,
             chargerTypes: types,
