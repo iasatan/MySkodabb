@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Bruttó kWh ár | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="calculator.html" data-i18n="nav_calculator">Töltés kalkulátor</a>
+        <a href="gross.html" class="active" data-i18n="nav_gross">Bruttó kWh ár</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page">
+    <h1 data-i18n="gross_title">Bruttó kWh ár</h1>
+    <p class="lead" data-i18n="gross_lead">Számold ki, mennyibe kerül valójában egy kWh a kényelmi és parkolási díjjal együtt.</p>
+
+    <form id="gross-form" class="panel" novalidate>
+        <div class="field">
+            <label for="gross-price" data-i18n="gross_price">kWh ár (pénznem/kWh)</label>
+            <input type="number" id="gross-price" min="0" step="0.01" required />
+        </div>
+        <div class="field">
+            <label for="gross-hours" data-i18n="gross_hours">Töltési idő (óra)</label>
+            <input type="number" id="gross-hours" min="0" step="1" value="1" required />
+        </div>
+        <div class="field">
+            <label for="gross-minutes" data-i18n="gross_minutes">Töltési idő (perc)</label>
+            <input type="number" id="gross-minutes" min="0" max="59" step="1" value="0" required />
+        </div>
+        <div class="field">
+            <label for="gross-start" data-i18n="gross_start">Kényelmi díj (pénznem)</label>
+            <input type="number" id="gross-start" min="0" step="0.01" value="0" />
+        </div>
+        <div class="field">
+            <label for="gross-parking" data-i18n="gross_parking">Parkolási díj (pénznem/óra)</label>
+            <input type="number" id="gross-parking" min="0" step="0.01" value="0" />
+            <p class="hint" id="gross-parking-hint" aria-live="polite"></p>
+        </div>
+        <div class="field">
+            <label for="gross-free" data-i18n="gross_free">Ingyenes parkolás az első (óra)</label>
+            <input type="number" id="gross-free" min="0" step="0.25" value="0" />
+        </div>
+        <div class="field">
+            <label for="gross-carKw" data-i18n="gross_car_kw">Autó maximális töltési sebessége (kW)</label>
+            <input type="number" id="gross-carKw" min="0" step="0.1" />
+            <p class="hint" id="gross-car-hint" aria-live="polite"></p>
+        </div>
+        <div class="field">
+            <label for="gross-chargerKw" data-i18n="gross_charger_kw">Töltő teljesítménye (kW, opcionális)</label>
+            <input type="number" id="gross-chargerKw" min="0" step="0.1" />
+        </div>
+        <button class="btn" type="submit" data-i18n="btn_calculate">Számítás</button>
+    </form>
+
+    <section id="gross-result" class="result" hidden></section>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="gross-core.js"></script>
+<script src="gross.js"></script>
+</body>
+</html>

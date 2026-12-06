@@ -673,6 +673,62 @@ Object.assign(TRANSLATIONS.en, {
     rel_duration_m: "{minutes} min"
 });
 
+Object.assign(TRANSLATIONS.hu, {
+    nav_gross: "Bruttó kWh ár",
+    gross_title: "Bruttó kWh ár",
+    gross_lead: "Számold ki, mennyibe kerül valójában egy kWh a kényelmi és parkolási díjjal együtt.",
+    gross_price: "kWh ár (pénznem/kWh)",
+    gross_hours: "Töltési idő (óra)",
+    gross_minutes: "Töltési idő (perc)",
+    gross_start: "Kényelmi díj (pénznem)",
+    gross_parking: "Parkolási díj (pénznem/óra)",
+    gross_free: "Ingyenes parkolás az első (óra)",
+    gross_car_kw: "Autó maximális töltési sebessége (kW)",
+    gross_charger_kw: "Töltő teljesítménye (kW, opcionális)",
+    gross_car_missing: "Nincs mentett érték; a megadott sebesség a Beállításokban is mentésre kerül.",
+    gross_saved: "Mentve a Beállításokba.",
+    gross_no_power: "Add meg az autó maximális töltési sebességét vagy a töltő teljesítményét.",
+    gross_no_time: "Add meg a töltési időt.",
+    gross_verdict: "Bruttó kWh ár: {price}/kWh",
+    gross_power: "Számolt töltési teljesítmény",
+    gross_energy: "Betöltött energia",
+    gross_energy_cost: "Energia költsége",
+    gross_start_cost: "Kényelmi díj",
+    gross_parking_cost: "Parkolási díj",
+    gross_total: "Összesen",
+    label_maxChargeKw: "Autó maximális töltési sebessége (kW)",
+    label_parkingFeePerHour: "Parkolási díj (pénznem/óra)",
+    chargers_gross_calc: "Bruttó kWh ár számítása"
+});
+
+Object.assign(TRANSLATIONS.en, {
+    nav_gross: "Gross kWh price",
+    gross_title: "Gross kWh price",
+    gross_lead: "Work out what a kWh really costs including the convenience and parking fees.",
+    gross_price: "kWh price (currency/kWh)",
+    gross_hours: "Charging time (hours)",
+    gross_minutes: "Charging time (minutes)",
+    gross_start: "Convenience fee (currency)",
+    gross_parking: "Parking fee (currency/hour)",
+    gross_free: "Free parking for the first (hours)",
+    gross_car_kw: "Car maximum charging speed (kW)",
+    gross_charger_kw: "Charger power (kW, optional)",
+    gross_car_missing: "No saved value; the speed you enter is also saved in Settings.",
+    gross_saved: "Saved to Settings.",
+    gross_no_power: "Enter the car's maximum charging speed or the charger power.",
+    gross_no_time: "Enter the charging time.",
+    gross_verdict: "Gross kWh price: {price}/kWh",
+    gross_power: "Calculated charging power",
+    gross_energy: "Energy charged",
+    gross_energy_cost: "Energy cost",
+    gross_start_cost: "Convenience fee",
+    gross_parking_cost: "Parking fee",
+    gross_total: "Total",
+    label_maxChargeKw: "Car maximum charging speed (kW)",
+    label_parkingFeePerHour: "Parking fee (currency/hour)",
+    chargers_gross_calc: "Calculate gross kWh price"
+});
+
 const CURRENCY_UNITS = {
     HUF: { fuel: "Ft/l", elec: "Ft/kWh" },
     EUR: { fuel: "€/l", elec: "€/kWh" },

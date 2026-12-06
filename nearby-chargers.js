@@ -488,7 +488,10 @@ function renderChargerResults(chargers) {
         details.textContent = t("chargers_details");
         details.target = "_blank";
         details.rel = "noopener noreferrer";
-        links.append(directions, appleDirections, details);
+        const gross = document.createElement("a");
+        gross.href = GrossPrice.fromCharger(charger);
+        gross.textContent = t("chargers_gross_calc");
+        links.append(directions, appleDirections, details, gross);
         article.append(identity, metrics, fees, links);
         list.append(article);
     }
