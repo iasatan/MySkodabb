@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Bruttó kWh ár | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="nearby-chargers.css" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="calculator.html" data-i18n="nav_calculator">Töltés kalkulátor</a>
+        <a href="gross.html" class="active" data-i18n="nav_gross">Bruttó kWh ár</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page gross-page">
+    <a class="back-link" href="nearby-chargers.html" data-i18n="gross_back">&larr; Vissza</a>
+    <p class="eyebrow" data-i18n="gross_eyebrow">Árkalkulátor</p>
+    <h1 data-i18n="gross_title">Bruttó kWh ár</h1>
+    <h2 id="gross-charger-name"></h2>
+
+    <form id="gross-form" class="gross-grid" novalidate>
+        <div class="field">
+            <label for="gross-price" id="gross-price-label" data-i18n="gross_price">kWh ár</label>
+            <input type="number" id="gross-price" min="0" step="0.01" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="gross-minutes" data-i18n="gross_minutes">Töltési idő (perc)</label>
+            <input type="number" id="gross-minutes" min="0" step="1" value="30" inputmode="numeric" />
+        </div>
+        <div class="field">
+            <label for="gross-power" data-i18n="gross_power_avg">Átlagos töltési teljesítmény (kW)</label>
+            <input type="number" id="gross-power" min="0" step="0.1" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="gross-start" id="gross-start-label" data-i18n="gross_start">Kényelmi díj</label>
+            <input type="number" id="gross-start" min="0" step="0.01" value="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="gross-parking" id="gross-parking-label" data-i18n="gross_parking">Parkolási díj</label>
+            <input type="number" id="gross-parking" min="0" step="0.01" value="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="gross-convenience" id="gross-convenience-label" data-i18n="label_parkingConvenienceFee">Parkolási kényelmi díj</label>
+            <input type="number" id="gross-convenience" min="0" step="0.01" value="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="gross-free" data-i18n="gross_free">Ingyenes parkolás (óra)</label>
+            <input type="number" id="gross-free" min="0" step="0.25" value="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="gross-chargerKw" data-i18n="gross_charger_kw">Töltő teljesítménye (kW)</label>
+            <input type="number" id="gross-chargerKw" min="0" step="0.1" inputmode="decimal" />
+        </div>
+    </form>
+    <p class="hint" id="gross-hint" aria-live="polite"></p>
+
+    <section class="gross-result" aria-live="polite">
+        <h2 data-i18n="gross_result">Eredmény</h2>
+        <dl class="charger-metrics" id="gross-metrics"></dl>
+        <p class="hint" data-i18n="gross_note">A parkolási díj a töltési idő alapján óradíjként számolódik, az ingyenes órák levonása után. A töltött energia a teljesítmény és az idő szorzata; a valós érték eltérhet.</p>
+    </section>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="gross-core.js"></script>
+<script src="gross.js"></script>
+</body>
+</html>
