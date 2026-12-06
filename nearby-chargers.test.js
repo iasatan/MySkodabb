@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const chargers = require("./nearby-chargers-core.js");
+const grossPrice = require("./gross-core.js");
 
 const car = { latitude: 47.5, longitude: 19 };
 const home = { latitude: 47.5, longitude: 19.5 };
@@ -171,7 +172,7 @@ function downloadPage(fetch) {
             addEventListener() {}
         },
         localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
-        indexedDB, NearbyChargers: chargers, fetch, AbortSignal, Intl, URL,
+        indexedDB, NearbyChargers: chargers, GrossPrice: grossPrice, fetch, AbortSignal, Intl, URL,
         SKODA_WORKER_BASE_URL: "https://proxy.test", getLocale: () => "en", t: key => key, Option: class {},
         loadSkodaSettings: () => ({ currency: "HUF", chargerTypes: [], chargerCounties: [] })
     });
@@ -199,7 +200,7 @@ test("charger cards offer Google Maps and Apple Maps driving directions from the
         renderChargerResults([charger]);
     `, context);
     const links = list.children[0].children[3].children;
-    assert.equal(links.length, 3);
+    assert.equal(links.length, 4);
     const [google, apple, details] = links;
     const googleUrl = new URL(google.href);
     assert.equal(googleUrl.origin, "https://www.google.com");

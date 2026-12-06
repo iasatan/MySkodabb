@@ -7,6 +7,8 @@ const fuelLitresPer100KmInput = document.getElementById("fuelLitresPer100Km");
 const fuelTankLitresInput = document.getElementById("fuelTankLitres");
 const evKwhPer100KmInput = document.getElementById("evKwhPer100Km");
 const fuelPriceInput = document.getElementById("fuelPrice");
+const maxChargeKwInput = document.getElementById("maxChargeKw");
+const parkingFeePerHourInput = document.getElementById("parkingFeePerHour");
 const languageInput = document.getElementById("language");
 const currencyInput = document.getElementById("currency");
 const statusBox = document.getElementById("settings-status");
@@ -31,6 +33,8 @@ fuelLitresPer100KmInput.value = current.fuelLitresPer100Km;
 fuelTankLitresInput.value = current.fuelTankLitres;
 evKwhPer100KmInput.value = current.evKwhPer100Km;
 fuelPriceInput.value = current.fuelPrice ?? "";
+maxChargeKwInput.value = current.maxChargeKw ?? "";
+parkingFeePerHourInput.value = current.parkingFeePerHour ?? "";
 populateSelect(languageInput, SUPPORTED_LANGUAGES, current.language);
 populateSelect(currencyInput, SUPPORTED_CURRENCIES, current.currency);
 
@@ -72,6 +76,8 @@ function currentFormValues() {
         fuelTankLitres: fuelTankLitresInput.value,
         evKwhPer100Km: evKwhPer100KmInput.value,
         fuelPrice: fuelPriceInput.value,
+        maxChargeKw: maxChargeKwInput.value,
+        parkingFeePerHour: parkingFeePerHourInput.value,
         language: languageInput.value,
         currency: currencyInput.value,
         chargerTypes: loadSkodaSettings().chargerTypes,
@@ -92,7 +98,8 @@ settingsForm.addEventListener("submit", (event) => {
         showStatus(t("consumption_values_invalid"), "error");
         return;
     }
-    if (fuelPriceInput.value !== "" && (!Number.isFinite(Number(fuelPriceInput.value)) || Number(fuelPriceInput.value) < 0)) {
+    if ([fuelPriceInput, maxChargeKwInput, parkingFeePerHourInput].some((input) =>
+        input.value !== "" && (!Number.isFinite(Number(input.value)) || Number(input.value) < 0))) {
         showStatus(t("error_invalid_inputs"), "error");
         return;
     }

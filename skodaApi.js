@@ -44,6 +44,11 @@ function optionalNonnegativeNumber(value) {
     return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
+function optionalPositiveNumber(value) {
+    const number = optionalNonnegativeNumber(value);
+    return number > 0 ? number : null;
+}
+
 function normalizedChargerFilters(value) {
     return Array.isArray(value) ? [...new Set(value.filter(item => typeof item === "string").map(item => item.trim()).filter(Boolean))].sort() : [];
 }
@@ -63,6 +68,8 @@ function loadSkodaSettings() {
             fuelTankLitres: positiveNumberOrDefault(parsed.fuelTankLitres, DEFAULT_FUEL_TANK_LITRES),
             evKwhPer100Km: positiveNumberOrDefault(parsed.evKwhPer100Km, DEFAULT_EV_KWH_PER_100_KM),
             fuelPrice: optionalNonnegativeNumber(parsed.fuelPrice),
+            maxChargeKw: optionalPositiveNumber(parsed.maxChargeKw),
+            parkingFeePerHour: optionalNonnegativeNumber(parsed.parkingFeePerHour),
             language: supportedOrDefault(parsed.language, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE),
             currency: supportedOrDefault(parsed.currency, SUPPORTED_CURRENCIES, DEFAULT_CURRENCY),
             chargerTypes: normalizedChargerFilters(parsed.chargerTypes),
@@ -80,6 +87,8 @@ function loadSkodaSettings() {
             fuelTankLitres: DEFAULT_FUEL_TANK_LITRES,
             evKwhPer100Km: DEFAULT_EV_KWH_PER_100_KM,
             fuelPrice: null,
+            maxChargeKw: null,
+            parkingFeePerHour: null,
             language: DEFAULT_LANGUAGE,
             currency: DEFAULT_CURRENCY,
             chargerTypes: [],
@@ -96,7 +105,7 @@ function trimTrailingSlashes(value) {
     return value.slice(0, end);
 }
 
-function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer100Km, fuelTankLitres, evKwhPer100Km, fuelPrice, language, currency, chargerTypes, chargerCounties }, { preserveChargerCache = false } = {}) {
+function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer100Km, fuelTankLitres, evKwhPer100Km, fuelPrice, maxChargeKw, parkingFeePerHour, language, currency, chargerTypes, chargerCounties }, { preserveChargerCache = false } = {}) {
     const previous = loadSkodaSettings();
     const types = normalizedChargerFilters(chargerTypes);
     const counties = normalizedChargerFilters(chargerCounties);
@@ -114,6 +123,8 @@ function saveSkodaSettings({ apiKey, vin, homeAddress, batteryKwh, fuelLitresPer
             fuelTankLitres: positiveNumberOrDefault(fuelTankLitres, DEFAULT_FUEL_TANK_LITRES),
             evKwhPer100Km: positiveNumberOrDefault(evKwhPer100Km, DEFAULT_EV_KWH_PER_100_KM),
             fuelPrice: optionalNonnegativeNumber(fuelPrice),
+            maxChargeKw: optionalPositiveNumber(maxChargeKw === undefined ? previous.maxChargeKw : maxChargeKw),
+            parkingFeePerHour: optionalNonnegativeNumber(parkingFeePerHour === undefined ? previous.parkingFeePerHour : parkingFeePerHour),
             language: supportedOrDefault(language, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE),
             currency: selectedCurrency,
             chargerTypes: types,
