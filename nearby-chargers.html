@@ -65,6 +65,10 @@
 <dialog id="charger-refresh-dialog" class="charger-refresh-dialog" aria-labelledby="charger-refresh-title">
     <form id="charger-refresh-form">
         <h2 id="charger-refresh-title" data-i18n="chargers_refresh_title">Refresh chargers</h2>
+        <div class="actions">
+            <button type="submit" class="btn" data-i18n="chargers_refresh_confirm">Refresh chargers</button>
+            <button type="button" id="charger-refresh-cancel" class="btn ghost" data-i18n="chargers_refresh_cancel">Cancel</button>
+        </div>
         <fieldset class="charger-preferences">
             <legend data-i18n="settings_charger_types">Charger types</legend>
             <p class="note" data-i18n="settings_charger_all">No selection means all.</p>
@@ -75,10 +79,6 @@
             <p class="note" data-i18n="settings_charger_all">No selection means all.</p>
             <div id="charger-counties" class="charger-options"></div>
         </fieldset>
-        <div class="actions">
-            <button type="submit" class="btn" data-i18n="chargers_refresh_confirm">Refresh chargers</button>
-            <button type="button" id="charger-refresh-cancel" class="btn ghost" data-i18n="chargers_refresh_cancel">Cancel</button>
-        </div>
     </form>
 </dialog>
 <footer class="footer"><p data-i18n="footer_disclaimer">Unofficial enthusiast utility. Trademarks belong to their owners.</p></footer>
