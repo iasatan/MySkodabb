@@ -1,0 +1,131 @@
+/* Témák: a skoda az alap (styles.css), ez a fájl a modern és az oldschool felülírásait tartalmazza. */
+
+/* ---------- Modern: világos, lapos, indigó akcentus ---------- */
+html[data-theme="modern"] {
+    --emerald: #3730a3;
+    --emerald-dark: #1e1b4b;
+    --electric: #6366f1;
+    --sand: #f8fafc;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --warn: #d97706;
+}
+html[data-theme="modern"] body {
+    font-family: system-ui, -apple-system, "Inter", "Segoe UI", sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+}
+html[data-theme="modern"] .topbar { background: #fff; color: #0f172a; border-bottom: 1px solid #e2e8f0; }
+html[data-theme="modern"] .brand,
+html[data-theme="modern"] .brand-mark { color: #0f172a; }
+html[data-theme="modern"] .brand-sub { color: #6366f1; }
+html[data-theme="modern"] .topbar nav a { color: #475569; }
+html[data-theme="modern"] .topbar nav a:hover,
+html[data-theme="modern"] .topbar nav a.active { color: #4338ca; border-bottom-color: #6366f1; }
+html[data-theme="modern"] .nav-toggle { color: #0f172a; border-color: #cbd5e1; }
+html[data-theme="modern"] .hero { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+html[data-theme="modern"] .eyebrow { color: #e0e7ff; }
+html[data-theme="modern"] .btn { background: #4f46e5; color: #fff; }
+html[data-theme="modern"] .btn:hover { background: #6366f1; }
+html[data-theme="modern"] .btn.ghost { background: transparent; color: #4338ca; border-color: #6366f1; }
+html[data-theme="modern"] .btn.ghost:hover { background: rgba(99, 102, 241, .1); }
+html[data-theme="modern"] .btn.ghost.danger { color: #b3261e; border-color: #b3261e; }
+html[data-theme="modern"] .card,
+html[data-theme="modern"] .panel,
+html[data-theme="modern"] .result,
+html[data-theme="modern"] .charger-item {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+}
+html[data-theme="modern"] .result { border-left: 6px solid #6366f1; }
+html[data-theme="modern"] .field input,
+html[data-theme="modern"] .field select,
+html[data-theme="modern"] .gross-grid input {
+    background: #fff;
+    border-color: #cbd5e1;
+    border-radius: 10px;
+}
+html[data-theme="modern"] .footer { background: #fff; color: #64748b; border-top: 1px solid #e2e8f0; }
+html[data-theme="modern"] .footer-quiet-link { color: #64748b; }
+
+/* ---------- Oldschool: 2000-es évek, Verdana, kék linkek, élesített keretek ---------- */
+html[data-theme="oldschool"] {
+    --emerald: #000080;
+    --emerald-dark: #000040;
+    --electric: #ffcc00;
+    --sand: #c9d6ee;
+    --ink: #000;
+    --muted: #444;
+    --warn: #cc6600;
+}
+html[data-theme="oldschool"] body {
+    font-family: Verdana, Tahoma, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    background: #c9d6ee;
+    color: #000;
+}
+html[data-theme="oldschool"] h1,
+html[data-theme="oldschool"] h2,
+html[data-theme="oldschool"] h3 { font-family: "Trebuchet MS", Verdana, sans-serif; color: #000080; text-shadow: 1px 1px 0 #fff; }
+html[data-theme="oldschool"] h1 { font-size: 1.8rem; border-bottom: 2px solid #000080; padding-bottom: .2rem; }
+html[data-theme="oldschool"] a { color: #0000ee; text-decoration: underline; }
+html[data-theme="oldschool"] a:visited { color: #551a8b; }
+html[data-theme="oldschool"] .topbar {
+    background: linear-gradient(#3a5fcd, #000080);
+    border-bottom: 3px solid #ffcc00;
+    box-shadow: none;
+}
+html[data-theme="oldschool"] .brand-mark { font-family: "Times New Roman", serif; font-style: italic; letter-spacing: .1em; text-shadow: 1px 1px 0 #000; }
+html[data-theme="oldschool"] .topbar nav a { color: #fff; text-decoration: underline; font-weight: bold; border-bottom: none; }
+html[data-theme="oldschool"] .topbar nav a:hover,
+html[data-theme="oldschool"] .topbar nav a.active { color: #ffcc00; border-bottom: none; }
+html[data-theme="oldschool"] .hero { background: linear-gradient(#3a5fcd, #000080); border-bottom: 3px double #ffcc00; }
+html[data-theme="oldschool"] .hero h2 { color: #fff; text-shadow: 2px 2px 0 #000; }
+html[data-theme="oldschool"] .page { background: #fff; border: 2px outset #fff; margin-top: 1rem; margin-bottom: 1rem; }
+html[data-theme="oldschool"] .card,
+html[data-theme="oldschool"] .panel,
+html[data-theme="oldschool"] .result,
+html[data-theme="oldschool"] .charger-item,
+html[data-theme="oldschool"] .statistics-metric,
+html[data-theme="oldschool"] .import-dialog {
+    background: #f4f4f4;
+    border: 2px inset #fff;
+    border-radius: 0;
+    box-shadow: none;
+}
+html[data-theme="oldschool"] .result { border-left-width: 6px; }
+html[data-theme="oldschool"] .btn {
+    background: linear-gradient(#f8f8f8, #cfcfcf);
+    color: #000;
+    border: 2px outset #fff;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 13px;
+    padding: .35rem .9rem;
+}
+html[data-theme="oldschool"] .btn:hover { background: linear-gradient(#fff, #ddd); }
+html[data-theme="oldschool"] .btn:active { border-style: inset; }
+html[data-theme="oldschool"] .btn.ghost { background: linear-gradient(#f8f8f8, #cfcfcf); color: #000; }
+html[data-theme="oldschool"] .btn.ghost.danger { color: #c00; }
+html[data-theme="oldschool"] .field input,
+html[data-theme="oldschool"] .field select,
+html[data-theme="oldschool"] .gross-grid input,
+html[data-theme="oldschool"] input,
+html[data-theme="oldschool"] select,
+html[data-theme="oldschool"] textarea {
+    background: #fff;
+    border: 2px inset #ccc;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 13px;
+}
+html[data-theme="oldschool"] .statistics-metrics { gap: 2px; background: #888; border: 2px inset #fff; }
+html[data-theme="oldschool"] .statistics-page th { background: #000080; color: #fff; }
+html[data-theme="oldschool"] table { border-collapse: collapse; }
+html[data-theme="oldschool"] th,
+html[data-theme="oldschool"] td { border: 1px solid #888; }
+html[data-theme="oldschool"] .footer { background: #000080; color: #fff; border-top: 3px solid #ffcc00; }
+html[data-theme="oldschool"] .footer a { color: #ffcc00; }
