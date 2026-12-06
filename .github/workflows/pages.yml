@@ -1,0 +1,45 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build site
+        run: |
+          mkdir _site
+          rsync -a --exclude='.git*' --exclude='_site' --exclude='proxy' \
+            --exclude='.wrangler' --exclude='*.har' --exclude='*.test.js' \
+            --exclude='wrangler.jsonc' --exclude='*.yaml' ./ _site/
+
+      # Éles oldal: main -> gh-pages gyökér (a /test megmarad)
+      - name: Deploy production
+        if: github.event_name == 'push'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: _site
+          clean-exclude: test/
+
+      # Teszt oldal: a legutóbbi PR -> gh-pages/test
+      - name: Deploy test
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: _site
+          target-folder: test
