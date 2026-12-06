@@ -32,7 +32,7 @@
     <a class="back-link" href="nearby-chargers.html" data-i18n="gross_back">&larr; Vissza</a>
     <p class="eyebrow" data-i18n="gross_eyebrow">Árkalkulátor</p>
     <h1 data-i18n="gross_title">Bruttó kWh ár</h1>
-    <p class="lead" id="gross-charger"></p>
+    <h2 id="gross-charger-name"></h2>
 
     <form id="gross-form" class="gross-grid" novalidate>
         <div class="field">
@@ -56,12 +56,12 @@
             <input type="number" id="gross-parking" min="0" step="0.01" value="0" inputmode="decimal" />
         </div>
         <div class="field">
-            <label for="gross-free" data-i18n="gross_free">Ingyenes parkolás (óra)</label>
-            <input type="number" id="gross-free" min="0" step="0.25" value="0" inputmode="decimal" />
+            <label for="gross-convenience" id="gross-convenience-label" data-i18n="label_parkingConvenienceFee">Parkolási kényelmi díj</label>
+            <input type="number" id="gross-convenience" min="0" step="0.01" value="0" inputmode="decimal" />
         </div>
         <div class="field">
-            <label for="gross-carKw" data-i18n="gross_car_kw">Autó max. töltési sebessége (kW)</label>
-            <input type="number" id="gross-carKw" min="0" step="0.1" inputmode="decimal" />
+            <label for="gross-free" data-i18n="gross_free">Ingyenes parkolás (óra)</label>
+            <input type="number" id="gross-free" min="0" step="0.25" value="0" inputmode="decimal" />
         </div>
         <div class="field">
             <label for="gross-chargerKw" data-i18n="gross_charger_kw">Töltő teljesítménye (kW)</label>
