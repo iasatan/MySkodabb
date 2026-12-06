@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Statistics | MySkodabb</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="statistics.css" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">&#352;KODA</span><span class="brand-sub">Utility</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menu</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Home</a>
+        <a href="climate.html" data-i18n="nav_climate">Climate</a>
+        <a href="calculator.html" data-i18n="nav_calculator">Charging calculator</a>
+        <a href="gross.html" data-i18n="nav_gross">Bruttó kWh ár</a>
+        <a href="statistics.html" class="active" data-i18n="nav_statistics">Statistics</a>
+        <a href="settings.html" data-i18n="nav_settings">Settings</a>
+    </nav>
+</header>
+<main class="page statistics-page">
+    <div class="section-head"><h1 data-i18n="stats_title">Trip statistics</h1></div>
+    <details id="saved-consumption" class="statistics-section" open>
+        <summary><h2 data-i18n="consumption_history_title">Saved car consumption estimates</h2></summary>
+        <div class="statistics-filters">
+            <div class="field"><label for="reading-from" data-i18n="stats_from">From</label><input id="reading-from" type="date" /></div>
+            <div class="field"><label for="reading-to" data-i18n="stats_to">To</label><input id="reading-to" type="date" /></div>
+            <button type="button" id="reset-reading-dates" class="link-btn" data-i18n="stats_reset">All dates</button>
+        </div>
+        <output id="reading-status" class="note" aria-live="polite"></output>
+        <div id="reading-chart-frame" class="chart-frame" hidden><canvas id="reading-chart" role="img" data-i18n-aria="consumption_history_title"></canvas></div>
+        <section class="table-scroll" tabindex="0" data-i18n-aria="consumption_history_title">
+            <table><thead><tr><th scope="col" data-i18n="consumption_recorded_at">Fetched at</th><th scope="col">VIN</th><th scope="col" data-i18n="card_odometer">Odometer</th><th scope="col">kWh/100 km</th><th scope="col">l/100 km</th></tr></thead><tbody id="reading-rows"></tbody></table>
+        </section>
+        <div class="table-pagination"><button type="button" id="previous-readings" class="link-btn" data-i18n-aria="stats_previous">&larr;</button><span id="reading-page-status" class="hint" aria-live="polite"></span><button type="button" id="next-readings" class="link-btn" data-i18n-aria="stats_next">&rarr;</button></div>
+    </details>
+    <details id="statistics-controls" class="statistics-section" open>
+        <summary><h2 data-i18n="stats_import_filters">CSV upload and date range</h2></summary>
+        <div class="upload-row field">
+            <label for="csv-file" data-i18n="stats_upload">Upload trip CSV</label>
+            <input id="csv-file" type="file" accept=".csv,text/csv" aria-describedby="upload-status" />
+        </div>
+        <output id="upload-status" class="note" aria-live="polite" data-i18n="stats_empty">No file selected.</output>
+        <output id="storage-status" class="note" aria-live="polite"></output>
+        <button type="button" id="clear-saved-trips" class="link-btn" data-i18n="stats_clear_saved" hidden>Clear saved data</button>
+        <div id="trip-date-filters" hidden>
+            <div class="statistics-filters">
+                <div class="field"><label for="date-from" data-i18n="stats_from">From</label><input id="date-from" type="date" /></div>
+                <div class="field"><label for="date-to" data-i18n="stats_to">To</label><input id="date-to" type="date" /></div>
+                <button type="button" id="reset-dates" class="link-btn" data-i18n="stats_reset">All dates</button>
+            </div>
+            <output id="filter-status" class="note" aria-live="polite"></output>
+        </div>
+    </details>
+    <dialog id="import-choice" class="import-dialog" aria-labelledby="import-choice-title" aria-describedby="import-choice-question">
+        <form method="dialog">
+            <h2 id="import-choice-title" data-i18n="stats_import_title">Import trip statistics</h2>
+            <p id="import-choice-question"></p>
+            <div class="import-actions">
+                <button type="submit" value="add" class="btn" data-i18n="stats_import_add">Add to current</button>
+                <button type="submit" value="replace" class="btn ghost" data-i18n="stats_import_replace">Replace current</button>
+                <button type="submit" value="cancel" class="btn ghost" data-i18n="stats_import_cancel" autofocus>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+    <section id="statistics-results" hidden>
+        <details class="statistics-section" open>
+            <summary><h2 data-i18n="stats_summary">Summary</h2></summary>
+            <div id="summary-metrics" class="statistics-metrics"></div>
+        </details>
+        <div class="statistics-charts">
+            <details open><summary><h2 data-i18n="stats_monthly_distance">Monthly distance</h2></summary><div class="chart-frame"><canvas id="distance-chart" role="img" aria-label="Monthly distance" data-i18n-aria="stats_monthly_distance"></canvas></div></details>
+            <details open><summary><h2 data-i18n="stats_monthly_consumption">Monthly consumption</h2></summary><div class="chart-frame"><canvas id="consumption-chart" role="img" aria-label="Monthly consumption" data-i18n-aria="stats_monthly_consumption"></canvas></div></details>
+            <details open><summary><h2 data-i18n="stats_lengths">Trip lengths</h2></summary><div class="chart-frame"><canvas id="length-chart" role="img" aria-label="Trip lengths" data-i18n-aria="stats_lengths"></canvas></div></details>
+            <details open><summary><h2 data-i18n="stats_costs">Costs</h2></summary><div id="cost-summary" class="cost-summary"></div></details>
+        </div>
+        <details class="statistics-section" open>
+            <summary><h2 data-i18n="stats_factors">Consumption by factor</h2></summary>
+            <div class="section-head">
+                <div class="trip-controls">
+                    <div class="field"><label for="consumption-factor" data-i18n="stats_factor">Factor</label><select id="consumption-factor"><option value="distance" data-i18n="stats_distance">Distance</option><option value="speed" data-i18n="stats_speed">Average speed</option><option value="duration" data-i18n="stats_time">Driving time</option><option value="time" data-i18n="stats_end_hour">Trip-end time of day</option></select></div>
+                    <div class="field"><label for="consumption-mode" data-i18n="stats_fuel_use">Fuel use</label><select id="consumption-mode"><option value="all" data-i18n="stats_all_trips">All trips</option><option value="no-fuel" data-i18n="stats_no_fuel">No fuel used</option><option value="with-fuel" data-i18n="stats_with_fuel">Fuel used</option></select></div>
+                </div>
+            </div>
+            <output id="factor-status" class="note" aria-live="polite"></output>
+            <div class="chart-frame factor-chart-frame"><canvas id="factor-chart" role="img" aria-label="Consumption by factor" data-i18n-aria="stats_factors"></canvas></div>
+            <section class="table-scroll" tabindex="0" aria-label="Consumption by factor" data-i18n-aria="stats_factors">
+                <table><thead><tr><th scope="col" id="factor-column" data-i18n="stats_distance">Distance</th><th scope="col" data-i18n="stats_trips">Trips</th><th scope="col">km</th><th scope="col">kWh/100 km</th><th scope="col">l/100 km</th><th scope="col" data-i18n="stats_electric_coverage">km with electric data</th><th scope="col" data-i18n="stats_fuel_coverage">km with fuel data</th></tr></thead><tbody id="factor-rows"></tbody></table>
+            </section>
+            <p class="note" data-i18n="stats_factor_method"></p>
+        </details>
+        <details class="statistics-section" open>
+            <summary><h2 data-i18n="stats_monthly">Monthly overview</h2></summary>
+            <section class="table-scroll" tabindex="0" aria-label="Monthly overview" data-i18n-aria="stats_monthly">
+                <table><thead><tr><th scope="col" data-i18n="stats_month">Month</th><th scope="col" data-i18n="stats_trips">Trips</th><th scope="col">km</th><th scope="col">kWh/100 km</th><th scope="col">l/100 km</th><th scope="col" data-i18n="stats_cost">Cost</th></tr></thead><tbody id="monthly-rows"></tbody></table>
+            </section>
+        </details>
+        <details class="statistics-section" open>
+            <summary><h2 data-i18n="stats_trip_details">Trip details</h2></summary>
+            <div class="section-head"><div class="trip-controls"><div class="field"><label for="trip-search" data-i18n="stats_search">Search trips</label><input id="trip-search" type="search" /></div><div class="field"><label for="trip-sort" data-i18n="stats_sort">Sort by</label><select id="trip-sort"><option value="date" data-i18n="stats_newest">Newest first</option><option value="distance" data-i18n="stats_longest">Longest first</option><option value="minutes" data-i18n="stats_duration">Longest duration</option></select></div></div></div>
+            <section class="table-scroll" tabindex="0" aria-label="Trip details" data-i18n-aria="stats_trip_details">
+                <table><thead><tr><th scope="col" data-i18n="stats_trip_end">End of trip</th><th scope="col">km</th><th scope="col">min</th><th scope="col">kWh/100 km</th><th scope="col">l/100 km</th><th scope="col" data-i18n="stats_cost">Cost</th></tr></thead><tbody id="trip-rows"></tbody></table>
+            </section>
+            <div class="table-pagination"><button type="button" id="previous-page" class="link-btn" aria-label="Previous page">&larr;</button><span id="page-status" class="hint" aria-live="polite"></span><button type="button" id="next-page" class="link-btn" aria-label="Next page">&rarr;</button></div>
+        </details>
+        <p class="note" data-i18n="stats_method"></p>
+    </section>
+</main>
+<footer class="footer"><p data-i18n="footer_disclaimer"></p></footer>
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="vendor/papaparse.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="statistics-core.js"></script>
+<script src="statistics.js"></script>
+</body>
+</html>
