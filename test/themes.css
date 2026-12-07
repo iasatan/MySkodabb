@@ -1,10 +1,10 @@
-/* Témák: a skoda az alap (styles.css), ez a fájl a modern és az oldschool felülírásait tartalmazza. */
+/* Témák: a skoda az alap (styles.css), ez a fájl a modern, az oldschool és a retro felülírásait tartalmazza. */
 
-/* ---------- Modern: világos, lapos, indigó akcentus ---------- */
+/* ---------- Modern: világos, lapos, zöld akcentus ---------- */
 html[data-theme="modern"] {
-    --emerald: #3730a3;
-    --emerald-dark: #1e1b4b;
-    --electric: #6366f1;
+    --emerald: #0e7a4f;
+    --emerald-dark: #0a4d33;
+    --electric: #4ba82e;
     --sand: #f8fafc;
     --ink: #0f172a;
     --muted: #64748b;
@@ -18,17 +18,17 @@ html[data-theme="modern"] body {
 html[data-theme="modern"] .topbar { background: #fff; color: #0f172a; border-bottom: 1px solid #e2e8f0; }
 html[data-theme="modern"] .brand,
 html[data-theme="modern"] .brand-mark { color: #0f172a; }
-html[data-theme="modern"] .brand-sub { color: #6366f1; }
+html[data-theme="modern"] .brand-sub { color: #4ba82e; }
 html[data-theme="modern"] .topbar nav a { color: #475569; }
 html[data-theme="modern"] .topbar nav a:hover,
-html[data-theme="modern"] .topbar nav a.active { color: #4338ca; border-bottom-color: #6366f1; }
+html[data-theme="modern"] .topbar nav a.active { color: #0e7a4f; border-bottom-color: #4ba82e; }
 html[data-theme="modern"] .nav-toggle { color: #0f172a; border-color: #cbd5e1; }
-html[data-theme="modern"] .hero { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
-html[data-theme="modern"] .eyebrow { color: #e0e7ff; }
-html[data-theme="modern"] .btn { background: #4f46e5; color: #fff; }
-html[data-theme="modern"] .btn:hover { background: #6366f1; }
-html[data-theme="modern"] .btn.ghost { background: transparent; color: #4338ca; border-color: #6366f1; }
-html[data-theme="modern"] .btn.ghost:hover { background: rgba(99, 102, 241, .1); }
+html[data-theme="modern"] .hero { background: linear-gradient(135deg, #4ba82e 0%, #0e7a4f 100%); }
+html[data-theme="modern"] .eyebrow { color: #d9f5e3; }
+html[data-theme="modern"] .btn { background: #0e7a4f; color: #fff; }
+html[data-theme="modern"] .btn:hover { background: #4ba82e; }
+html[data-theme="modern"] .btn.ghost { background: transparent; color: #0e7a4f; border-color: #4ba82e; }
+html[data-theme="modern"] .btn.ghost:hover { background: rgba(75, 168, 46, .12); }
 html[data-theme="modern"] .btn.ghost.danger { color: #b3261e; border-color: #b3261e; }
 html[data-theme="modern"] .card,
 html[data-theme="modern"] .panel,
@@ -39,7 +39,7 @@ html[data-theme="modern"] .charger-item {
     border-radius: 16px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
 }
-html[data-theme="modern"] .result { border-left: 6px solid #6366f1; }
+html[data-theme="modern"] .result { border-left: 6px solid #4ba82e; }
 html[data-theme="modern"] .field input,
 html[data-theme="modern"] .field select,
 html[data-theme="modern"] .gross-grid input {
@@ -129,3 +129,81 @@ html[data-theme="oldschool"] th,
 html[data-theme="oldschool"] td { border: 1px solid #888; }
 html[data-theme="oldschool"] .footer { background: #000080; color: #fff; border-top: 3px solid #ffcc00; }
 html[data-theme="oldschool"] .footer a { color: #ffcc00; }
+
+/* ---------- Retro: 2010-2016-os web, flat design előtti lekerekítések, gradiensek, Helvetica ---------- */
+html[data-theme="retro"] {
+    --emerald: #2e8b57;
+    --emerald-dark: #1f6b41;
+    --electric: #5cb85c;
+    --sand: #e9ebee;
+    --ink: #333;
+    --muted: #777;
+    --warn: #f0ad4e;
+}
+html[data-theme="retro"] body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.43;
+    background: #e9ebee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2' fill='%23000' fill-opacity='.03'/%3E%3C/svg%3E");
+    color: #333;
+}
+html[data-theme="retro"] h1,
+html[data-theme="retro"] h2,
+html[data-theme="retro"] h3 { color: #2b2b2b; text-shadow: 0 1px 0 #fff; font-weight: bold; }
+html[data-theme="retro"] a { color: #2e8b57; text-decoration: none; }
+html[data-theme="retro"] a:hover { text-decoration: underline; }
+html[data-theme="retro"] .topbar {
+    background: linear-gradient(#4a4a4a, #222);
+    border-bottom: 1px solid #000;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .15);
+}
+html[data-theme="retro"] .brand-mark { text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+html[data-theme="retro"] .topbar nav a { color: #ddd; text-shadow: 0 -1px 0 #000; border-bottom: none; }
+html[data-theme="retro"] .topbar nav a:hover,
+html[data-theme="retro"] .topbar nav a.active { color: #fff; background: linear-gradient(#222, #111); border-bottom: none; text-decoration: none; }
+html[data-theme="retro"] .hero { background: linear-gradient(#5cb85c, #2e8b57); box-shadow: inset 0 -2px 6px rgba(0, 0, 0, .25); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+html[data-theme="retro"] .card,
+html[data-theme="retro"] .panel,
+html[data-theme="retro"] .result,
+html[data-theme="retro"] .charger-item,
+html[data-theme="retro"] .statistics-metric,
+html[data-theme="retro"] .import-dialog {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .15), inset 0 1px 0 #fff;
+}
+html[data-theme="retro"] .result { border-left: 5px solid #5cb85c; }
+html[data-theme="retro"] .btn {
+    background: linear-gradient(#5cb85c, #449d44);
+    color: #fff;
+    border: 1px solid #398439;
+    border-radius: 4px;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, .25);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1px 2px rgba(0, 0, 0, .15);
+}
+html[data-theme="retro"] .btn:hover { background: linear-gradient(#6cc36c, #4cae4c); }
+html[data-theme="retro"] .btn:active { box-shadow: inset 0 3px 5px rgba(0, 0, 0, .2); }
+html[data-theme="retro"] .btn.ghost { background: linear-gradient(#fff, #e6e6e6); color: #333; border-color: #adadad; text-shadow: 0 1px 0 #fff; }
+html[data-theme="retro"] .btn.ghost:hover { background: linear-gradient(#f5f5f5, #d4d4d4); }
+html[data-theme="retro"] .btn.ghost.danger { color: #c9302c; }
+html[data-theme="retro"] .field input,
+html[data-theme="retro"] .field select,
+html[data-theme="retro"] .gross-grid input,
+html[data-theme="retro"] input,
+html[data-theme="retro"] select,
+html[data-theme="retro"] textarea {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+}
+html[data-theme="retro"] .field input:focus,
+html[data-theme="retro"] .field select:focus { border-color: #66afe9; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(102, 175, 233, .6); outline: 0; }
+html[data-theme="retro"] .settings-group { border-color: #ccc; border-radius: 4px; }
+html[data-theme="retro"] .statistics-page th { background: linear-gradient(#f5f5f5, #e0e0e0); color: #333; text-shadow: 0 1px 0 #fff; }
+html[data-theme="retro"] table { border-collapse: collapse; }
+html[data-theme="retro"] th,
+html[data-theme="retro"] td { border: 1px solid #ddd; }
+html[data-theme="retro"] .footer { background: linear-gradient(#4a4a4a, #222); color: #bbb; border-top: 1px solid #000; }
+html[data-theme="retro"] .footer a { color: #8fd18f; }
