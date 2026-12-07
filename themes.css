@@ -1,4 +1,4 @@
-/* Témák: a skoda az alap (styles.css), ez a fájl a modern, az oldschool és a retro felülírásait tartalmazza. */
+/* Témák: a skoda az alap (styles.css), ez a fájl a többi téma felülírásait tartalmazza. */
 
 /* ---------- Modern: világos, lapos, zöld akcentus ---------- */
 html[data-theme="modern"] {
@@ -207,3 +207,148 @@ html[data-theme="retro"] th,
 html[data-theme="retro"] td { border: 1px solid #ddd; }
 html[data-theme="retro"] .footer { background: linear-gradient(#4a4a4a, #222); color: #bbb; border-top: 1px solid #000; }
 html[data-theme="retro"] .footer a { color: #8fd18f; }
+
+/* ---------- Corporate (soulless): szürke-kék vállalati intranet, semmi díszítés ---------- */
+html[data-theme="corporate"] {
+    --emerald: #1f3a5f;
+    --emerald-dark: #14263f;
+    --electric: #0078d4;
+    --sand: #f3f4f6;
+    --ink: #1f2933;
+    --muted: #6b7280;
+    --warn: #b45309;
+}
+html[data-theme="corporate"] body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; background: #f3f4f6; color: #1f2933; }
+html[data-theme="corporate"] h1,
+html[data-theme="corporate"] h2,
+html[data-theme="corporate"] h3 { color: #1f3a5f; font-weight: 600; letter-spacing: 0; }
+html[data-theme="corporate"] a { color: #0b5cad; }
+html[data-theme="corporate"] .topbar { background: #1f3a5f; border-bottom: 1px solid #14263f; box-shadow: none; }
+html[data-theme="corporate"] .brand-sub { color: #9fb3c8; }
+html[data-theme="corporate"] .topbar nav a { color: #dbe4ee; border-bottom: 2px solid transparent; }
+html[data-theme="corporate"] .topbar nav a:hover,
+html[data-theme="corporate"] .topbar nav a.active { color: #fff; border-bottom-color: #fff; }
+html[data-theme="corporate"] .hero { background: #e5e9ef; color: #1f3a5f; }
+html[data-theme="corporate"] .hero h2,
+html[data-theme="corporate"] .eyebrow { color: #1f3a5f; }
+html[data-theme="corporate"] .card,
+html[data-theme="corporate"] .panel,
+html[data-theme="corporate"] .result,
+html[data-theme="corporate"] .charger-item,
+html[data-theme="corporate"] .statistics-metric,
+html[data-theme="corporate"] .import-dialog { background: #fff; border: 1px solid #d1d5db; border-radius: 2px; box-shadow: none; }
+html[data-theme="corporate"] .result { border-left: 4px solid #1f3a5f; }
+html[data-theme="corporate"] .btn { background: #1f3a5f; color: #fff; border: 1px solid #1f3a5f; border-radius: 2px; box-shadow: none; }
+html[data-theme="corporate"] .btn:hover { background: #2d4e7e; }
+html[data-theme="corporate"] .btn.ghost { background: #fff; color: #1f3a5f; border-color: #9ca3af; }
+html[data-theme="corporate"] .btn.ghost:hover { background: #f3f4f6; }
+html[data-theme="corporate"] .btn.ghost.danger { color: #b91c1c; border-color: #b91c1c; }
+html[data-theme="corporate"] input,
+html[data-theme="corporate"] select,
+html[data-theme="corporate"] textarea,
+html[data-theme="corporate"] .field input,
+html[data-theme="corporate"] .field select { background: #fff; border: 1px solid #9ca3af; border-radius: 2px; }
+html[data-theme="corporate"] .settings-group { border-color: #d1d5db; border-radius: 2px; }
+html[data-theme="corporate"] .footer { background: #e5e9ef; color: #6b7280; border-top: 1px solid #d1d5db; }
+
+/* ---------- Soul: meleg, lágy, pasztell, kerek formák ---------- */
+html[data-theme="soul"] {
+    --emerald: #5b8f6a;
+    --emerald-dark: #3f6b4d;
+    --electric: #f4a261;
+    --sand: #fdf3e7;
+    --ink: #4a3b32;
+    --muted: #8b7466;
+    --warn: #e07a5f;
+}
+html[data-theme="soul"] body { font-family: "Nunito", "Quicksand", "Trebuchet MS", "Segoe UI", sans-serif; background: linear-gradient(#fdf3e7, #fbe4d3) fixed; color: #4a3b32; }
+html[data-theme="soul"] h1,
+html[data-theme="soul"] h2,
+html[data-theme="soul"] h3 { color: #5b8f6a; font-family: "Georgia", serif; font-style: italic; font-weight: normal; }
+html[data-theme="soul"] a { color: #c0623a; }
+html[data-theme="soul"] .topbar { background: #fff7ee; color: #4a3b32; border-bottom: 2px dashed #f4a261; box-shadow: none; }
+html[data-theme="soul"] .brand,
+html[data-theme="soul"] .brand-mark { color: #5b8f6a; }
+html[data-theme="soul"] .brand-sub { color: #f4a261; }
+html[data-theme="soul"] .topbar nav a { color: #8b7466; border-radius: 999px; border-bottom: none; padding: .3rem .8rem; }
+html[data-theme="soul"] .topbar nav a:hover,
+html[data-theme="soul"] .topbar nav a.active { color: #fff; background: #f4a261; border-bottom: none; }
+html[data-theme="soul"] .nav-toggle { color: #5b8f6a; border-color: #f4a261; }
+html[data-theme="soul"] .hero { background: linear-gradient(135deg, #f9c9a4, #f6b8b0); color: #4a3b32; border-radius: 0 0 40px 40px; }
+html[data-theme="soul"] .hero h2,
+html[data-theme="soul"] .eyebrow { color: #4a3b32; }
+html[data-theme="soul"] .card,
+html[data-theme="soul"] .panel,
+html[data-theme="soul"] .result,
+html[data-theme="soul"] .charger-item,
+html[data-theme="soul"] .statistics-metric,
+html[data-theme="soul"] .import-dialog { background: #fffaf4; border: 1px solid #f3d9c0; border-radius: 24px; box-shadow: 0 8px 24px rgba(224, 122, 95, .12); }
+html[data-theme="soul"] .result { border-left: 6px solid #f4a261; }
+html[data-theme="soul"] .btn { background: #5b8f6a; color: #fff; border-radius: 999px; box-shadow: 0 4px 10px rgba(91, 143, 106, .3); }
+html[data-theme="soul"] .btn:hover { background: #6fa37e; }
+html[data-theme="soul"] .btn.ghost { background: transparent; color: #c0623a; border-color: #f4a261; box-shadow: none; }
+html[data-theme="soul"] .btn.ghost.danger { color: #c0392b; border-color: #e07a5f; }
+html[data-theme="soul"] input,
+html[data-theme="soul"] select,
+html[data-theme="soul"] textarea,
+html[data-theme="soul"] .field input,
+html[data-theme="soul"] .field select { background: #fff; border: 1px solid #f3d9c0; border-radius: 16px; }
+html[data-theme="soul"] .settings-group { border: 1px dashed #f4a261; border-radius: 20px; }
+html[data-theme="soul"] .footer { background: #fff7ee; color: #8b7466; border-top: 2px dashed #f4a261; }
+
+/* ---------- 4chan tribute: Yotsuba (krém/narancs, zöld kód) ---------- */
+html[data-theme="fourchan"] {
+    --emerald: #800000;
+    --emerald-dark: #5c0000;
+    --electric: #d9bfb7;
+    --sand: #ffffee;
+    --ink: #000;
+    --muted: #707070;
+    --warn: #cc1105;
+}
+html[data-theme="fourchan"] body { font-family: arial, helvetica, sans-serif; font-size: 10pt; background: #ffffee; color: #800000; }
+html[data-theme="fourchan"] h1,
+html[data-theme="fourchan"] h2,
+html[data-theme="fourchan"] h3 { color: #af0a0f; font-family: Tahoma, sans-serif; font-weight: bold; text-align: center; letter-spacing: -2px; }
+html[data-theme="fourchan"] h1 { font-size: 24pt; }
+html[data-theme="fourchan"] a { color: #34345c; text-decoration: none; }
+html[data-theme="fourchan"] a:hover { color: #dd0000; }
+html[data-theme="fourchan"] .topbar { background: #ffffee; color: #89a; border-bottom: 1px solid #d9bfb7; box-shadow: none; }
+html[data-theme="fourchan"] .brand,
+html[data-theme="fourchan"] .brand-mark,
+html[data-theme="fourchan"] .brand-sub { color: #af0a0f; }
+html[data-theme="fourchan"] .topbar nav a { color: #89a; border-bottom: none; }
+html[data-theme="fourchan"] .topbar nav a::before { content: "["; }
+html[data-theme="fourchan"] .topbar nav a::after { content: "]"; }
+html[data-theme="fourchan"] .topbar nav a:hover,
+html[data-theme="fourchan"] .topbar nav a.active { color: #dd0000; border-bottom: none; }
+html[data-theme="fourchan"] .nav-toggle { color: #34345c; border-color: #d9bfb7; background: #f0e0d6; }
+html[data-theme="fourchan"] .hero { background: #f0e0d6; color: #800000; border-bottom: 1px solid #d9bfb7; }
+html[data-theme="fourchan"] .hero h2,
+html[data-theme="fourchan"] .eyebrow { color: #af0a0f; }
+html[data-theme="fourchan"] .card,
+html[data-theme="fourchan"] .panel,
+html[data-theme="fourchan"] .result,
+html[data-theme="fourchan"] .charger-item,
+html[data-theme="fourchan"] .statistics-metric,
+html[data-theme="fourchan"] .import-dialog { background: #f0e0d6; border: 1px solid #d9bfb7; border-left-color: #d9bfb7; border-radius: 0; box-shadow: none; color: #000; }
+html[data-theme="fourchan"] .btn { background: #f0e0d6; color: #000; border: 1px solid #d9bfb7; border-radius: 0; box-shadow: none; font-family: arial, helvetica, sans-serif; font-size: 10pt; }
+html[data-theme="fourchan"] .btn:hover { background: #ffffee; color: #dd0000; }
+html[data-theme="fourchan"] .btn.ghost { background: transparent; color: #34345c; }
+html[data-theme="fourchan"] .btn.ghost.danger { color: #cc1105; }
+html[data-theme="fourchan"] input,
+html[data-theme="fourchan"] select,
+html[data-theme="fourchan"] textarea,
+html[data-theme="fourchan"] .field input,
+html[data-theme="fourchan"] .field select { background: #fff; color: #000; border: 1px solid #aaa; border-radius: 0; font-size: 10pt; }
+html[data-theme="fourchan"] .settings-group { border: 1px solid #d9bfb7; border-radius: 0; }
+html[data-theme="fourchan"] .settings-group legend { color: #117743; font-weight: bold; }
+html[data-theme="fourchan"] .note,
+html[data-theme="fourchan"] .hint,
+html[data-theme="fourchan"] .lead { color: #789922; }
+html[data-theme="fourchan"] .lead::before { content: ">"; }
+html[data-theme="fourchan"] .statistics-page th { background: #ea8; color: #800000; }
+html[data-theme="fourchan"] table { border-collapse: collapse; }
+html[data-theme="fourchan"] th,
+html[data-theme="fourchan"] td { border: 1px solid #d9bfb7; }
+html[data-theme="fourchan"] .footer { background: #ffffee; color: #707070; border-top: 1px solid #d9bfb7; }
