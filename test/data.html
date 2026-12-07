@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Adatkezelés | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="calculator.html" data-i18n="nav_calculator">Töltés kalkulátor</a>
+        <a href="gross.html" data-i18n="nav_gross">Bruttó kWh ár</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" class="active" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page">
+    <h1 data-i18n="data_title">Adatkezelés</h1>
+    <p class="lead" data-i18n="data_lead">Exportálás, importálás és a böngészőben tárolt adatok kezelése.</p>
+
+    <section id="settings-status" class="result" hidden></section>
+
+    <section aria-labelledby="consumption-data-title">
+        <h2 id="consumption-data-title" data-i18n="consumption_history_title">Saved car consumption estimates</h2>
+        <p id="consumption-data-status" class="note" aria-live="polite"></p>
+        <div class="actions">
+            <button class="btn" type="button" id="export-consumption" data-i18n="consumption_export">Export consumption data (JSON)</button>
+            <button class="btn ghost danger" type="button" id="clear-consumption" data-i18n="consumption_clear">Clear saved car consumption</button>
+        </div>
+    </section>
+
+    <section aria-labelledby="backup-title">
+        <h2 id="backup-title" data-i18n="backup_title">Full backup</h2>
+        <p class="note" data-i18n="backup_lead"></p>
+        <div class="actions">
+            <button class="btn" type="button" id="export-all" data-i18n="backup_export">Export all data</button>
+            <button class="btn ghost" type="button" id="import-all" data-i18n="backup_import">Import all data</button>
+            <input type="file" id="import-all-file" accept="application/json,.json" hidden />
+        </div>
+    </section>
+
+
+    <p><a class="btn ghost" href="storage.html" data-i18n="storage_open">LocalStorage kezelése</a></p>
+    <p><a href="settings.html" data-i18n="storage_back">Vissza a beállításokhoz</a></p>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="statistics-core.js"></script>
+<script src="data.js"></script>
+</body>
+</html>

@@ -334,6 +334,23 @@ form.panel {
     gap: 1rem 1.25rem;
 }
 
+.settings-group {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem 1.25rem;
+    margin: 0;
+    padding: 1rem 1.25rem 1.25rem;
+    border: 1px solid rgba(14, 58, 47, .15);
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.settings-group legend {
+    padding: 0 .5rem;
+    font-weight: 600;
+}
+
 form.panel .btn {
     grid-column: 1 / -1;
     justify-self: start;
