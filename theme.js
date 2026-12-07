@@ -1,6 +1,6 @@
 (function () {
     var THEME_KEY = "myskodabb.theme";
-    var THEMES = ["skoda", "modern", "oldschool"];
+    var THEMES = ["skoda", "modern", "oldschool", "retro", "corporate", "soul", "fourchan"];
 
     function loadTheme() {
         try {
