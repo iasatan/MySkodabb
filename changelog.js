@@ -1,5 +1,14 @@
 const CHANGELOG = [
     {
+        date: "2026-12-08",
+        hu: [
+            "Új töltés oldal: állapot, teljesítmény, hátralévő idő, indítás/leállítás, töltési határ, mód és töltőáram"
+        ],
+        en: [
+            "New charging page: status, power, time remaining, start/stop, charge limit, mode and charging current"
+        ]
+    },
+    {
         date: "2026-12-07",
         hu: [
             "Új témák: Corporate, Soul és 4chan tribute (#19)",

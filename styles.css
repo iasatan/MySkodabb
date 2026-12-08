@@ -193,6 +193,16 @@ h1 {
     font-weight: 600;
 }
 
+.charging-panel {
+    max-width: 560px;
+    display: grid;
+    gap: 1rem;
+}
+
+.charging-panel .temperature-input select {
+    min-width: 12rem;
+}
+
 .climate-status {
     min-height: 1.55rem;
     margin: 0;
