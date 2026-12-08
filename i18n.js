@@ -79,6 +79,7 @@ const TRANSLATIONS = {
         climate_started: "A klíma indítási kérelmét az autó elfogadta.",
         climate_stopped: "A klíma leállítási kérelmét az autó elfogadta.",
 
+        calc_eyebrow: "Költségkalkulátor",
         calc_title: "Töltés kalkulátor",
         calc_lead: "Add meg az aktuális árakat és az utat, és megmondom, hogy a szükséges energiát tölteni vagy benzinből előállítani olcsóbb.",
         label_fuelPrice: "Üzemanyag ár ({unit})",
@@ -301,6 +302,7 @@ const TRANSLATIONS = {
         climate_started: "The car accepted the request to start climate control.",
         climate_stopped: "The car accepted the request to stop climate control.",
 
+        calc_eyebrow: "Cost calculator",
         calc_title: "Charging calculator",
         calc_lead: "Enter current prices and the distance, and I'll tell you whether it's cheaper to charge the required energy or produce it from fuel.",
         label_fuelPrice: "Fuel price ({unit})",
