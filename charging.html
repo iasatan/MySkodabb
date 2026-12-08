@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Töltés | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="charging.html" class="active" data-i18n="nav_charging">Töltés</a>
+        <a href="calculator.html" data-i18n="nav_calculator">Töltés kalkulátor</a>
+        <a href="gross.html" data-i18n="nav_gross">Bruttó kWh ár</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="section-head">
+        <h1 data-i18n="charging_title">Töltés</h1>
+        <button class="link-btn" id="refresh-charging" type="button" data-i18n="refresh">Frissítés</button>
+    </div>
+    <p class="lead" data-i18n="charging_lead">Kövesd a töltés állapotát, és indítsd, állítsd le vagy hangold a töltést.</p>
+    <p class="hint" id="charging-hint" aria-live="polite"></p>
+
+    <section class="cards" id="charging-cards"></section>
+
+    <section class="panel charging-panel" id="charging-controls" hidden>
+        <h2 data-i18n="charging_controls">Vezérlés</h2>
+        <div class="actions">
+            <button class="btn" id="start-charging" type="button" data-i18n="charging_start">Töltés indítása</button>
+            <button class="btn ghost danger" id="stop-charging" type="button" data-i18n="charging_stop">Töltés leállítása</button>
+        </div>
+
+        <form id="limit-form" class="field" novalidate>
+            <label for="charge-limit" data-i18n="charging_limit">Töltési határ (%)</label>
+            <div class="temperature-input">
+                <input type="number" id="charge-limit" min="50" max="100" step="10" value="80" inputmode="numeric" />
+                <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+            </div>
+            <p class="hint" data-i18n="charging_limit_note">Az autók általában 50 és 100 között, 10-es lépésekben fogadják el.</p>
+        </form>
+
+        <form id="mode-form" class="field" hidden>
+            <label for="charge-mode" data-i18n="charging_mode">Töltési mód</label>
+            <div class="temperature-input">
+                <select id="charge-mode"></select>
+                <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+            </div>
+        </form>
+
+        <form id="current-form" class="field" hidden>
+            <label for="charge-current" data-i18n="charging_current">Maximális töltőáram</label>
+            <div class="temperature-input">
+                <select id="charge-current"></select>
+                <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+            </div>
+        </form>
+
+        <output id="charging-status" class="climate-status" aria-live="polite"></output>
+    </section>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="charging.js"></script>
+</body>
+</html>

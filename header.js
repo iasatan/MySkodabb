@@ -9,6 +9,14 @@ if (primaryNav && !primaryNav.querySelector('a[href="nearby-chargers.html"]')) {
     primaryNav.insertBefore(chargersLink, primaryNav.querySelector('a[href="statistics.html"]'));
 }
 
+if (primaryNav && !primaryNav.querySelector('a[href="charging.html"]')) {
+    const chargingLink = document.createElement("a");
+    chargingLink.href = "charging.html";
+    chargingLink.dataset.i18n = "nav_charging";
+    chargingLink.textContent = t("nav_charging");
+    primaryNav.insertBefore(chargingLink, primaryNav.querySelector('a[href="calculator.html"]'));
+}
+
 if (primaryNav && !primaryNav.querySelector('a[href="relative.html"]')) {
     const relativeLink = document.createElement("a");
     relativeLink.href = "relative.html";

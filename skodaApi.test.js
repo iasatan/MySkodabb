@@ -197,3 +197,32 @@ test("charger preferences persist and invalidate cached data only when filters o
     context.clearSkodaSettings();
     assert.equal(deletedDatabases.length, 4);
 });
+test("charging summary reads live fields and the current unit from the vehicle operations", () => {
+    const { context } = app();
+    const summary = context.summarizeCharging({
+        vehicle: {
+            charging: {
+                status: { state: "CHARGING", chargePowerInKw: 7.4, remainingTimeToFullyChargedInMinutes: 90,
+                    battery: { stateOfChargeInPercent: 50, remainingCruisingRangeInMeters: 180000 } },
+                settings: { targetStateOfChargeInPercent: 80, maxChargeCurrentAc: "MAXIMUM" }
+            },
+            operations: [{ name: "setChargingCurrent", vehicleDependentParameters: [{ name: "maxChargingCurrentAmpere" }] }]
+        }
+    });
+    assert.equal(summary.powerKw, 7.4);
+    assert.equal(summary.rangeKm, 180);
+    assert.equal(summary.currentUnit, "ampere");
+    assert.equal(context.summarizeCharging({ vehicle: { name: "x" } }).supported, false);
+});
+
+test("charging commands use the right endpoint, method and body", async () => {
+    const { context, requests } = app({ apiKey: "key", vin: "TMBJB9NY5RF999999" });
+    await context.sendChargingCommand("start");
+    await context.sendChargingCommand("mode", "TIMER");
+    await context.sendChargingCommand("current", "10");
+    const [start, mode, current] = requests.map(([url, init]) => [new URL(url).pathname, init.method, init.body]);
+    assert.deepEqual(start, ["/api/v1/vehicles/TMBJB9NY5RF999999/charging/start", "POST", undefined]);
+    assert.deepEqual(mode, ["/api/v1/vehicles/TMBJB9NY5RF999999/charging/mode", "PUT", '{"chargeMode":"TIMER"}']);
+    assert.deepEqual(current, ["/api/v1/vehicles/TMBJB9NY5RF999999/charging/current", "PUT", '{"maxChargingCurrentAmpere":10}']);
+    await assert.rejects(() => context.sendChargingCommand("current", "7"));
+});
