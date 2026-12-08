@@ -81,3 +81,10 @@
 .gross-result h2 { color: var(--emerald); }
 .gross-result .charger-metrics { gap: 1rem 1rem; }
 .gross-result .charger-metrics dd { font-size: 1.2rem; }
+.gross-grid select { width: 100%; box-sizing: border-box; padding: .8rem; border: 1px solid #cdd6d2; border-radius: 10px; background: #fff; font-size: 1.05rem; }
+.gross-grid .hint { margin: 0; }
+.gross-grid .gross-submit { grid-column: 1 / -1; }
+.gross-grid .link-btn { align-self: flex-start; text-align: left; }
+@media (max-width: 600px) {
+    .gross-grid { grid-template-columns: minmax(0, 1fr); }
+}
