@@ -372,28 +372,26 @@ function render(r) {
     resultBox.className = `result ${mode}`;
     resultBox.innerHTML = `
         <p class="verdict">${verdict}</p>
-        <table>
-            <tbody>
-                <tr><th>${t("row_ev_range_now")}</th><td>${num(r.evRange)} km (${num(r.stored)} kWh)</td></tr>
-                <tr><th>${t("row_distance")}</th><td>${num(r.distance)} km</td></tr>
-                <tr><th>${t("row_required_soc")}</th><td>${r.requiredSoc}%</td></tr>
-                <tr><th>${t("row_hybrid_no_charge")}</th><td>${num(r.noChargeHybridDistance)} km</td></tr>
-                <tr><th>${t("row_hybrid_with_charge")}</th><td>${num(r.deficitKm)} km</td></tr>
-                <tr><th>${t("row_charge_needed")}</th><td>${num(r.gridKwh)} kWh &rarr; <strong>${formatCurrency(r.chargeCost)}</strong></td></tr>
-                <tr><th>${t("row_fuel_no_charge")}</th><td>${num(r.noChargeFuelLitres)} l &rarr; <strong>${formatCurrency(r.noChargeFuelCost)}</strong></td></tr>
-                <tr><th>${t("row_cost_per_km_ev")}</th><td>${num(r.evCostPerKm)} ${symbol}/km</td></tr>
-                <tr><th>${t("row_cost_per_km_fuel")}</th><td>${num(r.fuelCostPerKm)} ${symbol}/km</td></tr>
-                <tr><th>${t("row_consumption_source")}</th><td>${consumptionSourceLabel}</td></tr>
-                <tr><th>${t("row_ev_consumption")}</th><td>${num(r.evKwhPer100Km)} kWh/100 km</td></tr>
-                <tr><th>${t("row_fuel_consumption")}</th><td>${num(r.fuelLitresPer100Km)} l/100 km</td></tr>
+        <dl class="charger-metrics">
+                <div><dt>${t("row_ev_range_now")}</dt><dd>${num(r.evRange)} km (${num(r.stored)} kWh)</dd></div>
+                <div><dt>${t("row_distance")}</dt><dd>${num(r.distance)} km</dd></div>
+                <div><dt>${t("row_required_soc")}</dt><dd>${r.requiredSoc}%</dd></div>
+                <div><dt>${t("row_hybrid_no_charge")}</dt><dd>${num(r.noChargeHybridDistance)} km</dd></div>
+                <div><dt>${t("row_hybrid_with_charge")}</dt><dd>${num(r.deficitKm)} km</dd></div>
+                <div><dt>${t("row_charge_needed")}</dt><dd>${num(r.gridKwh)} kWh &rarr; <strong>${formatCurrency(r.chargeCost)}</strong></dd></div>
+                <div><dt>${t("row_fuel_no_charge")}</dt><dd>${num(r.noChargeFuelLitres)} l &rarr; <strong>${formatCurrency(r.noChargeFuelCost)}</strong></dd></div>
+                <div><dt>${t("row_cost_per_km_ev")}</dt><dd>${num(r.evCostPerKm)} ${symbol}/km</dd></div>
+                <div><dt>${t("row_cost_per_km_fuel")}</dt><dd>${num(r.fuelCostPerKm)} ${symbol}/km</dd></div>
+                <div><dt>${t("row_consumption_source")}</dt><dd>${consumptionSourceLabel}</dd></div>
+                <div><dt>${t("row_ev_consumption")}</dt><dd>${num(r.evKwhPer100Km)} kWh/100 km</dd></div>
+                <div><dt>${t("row_fuel_consumption")}</dt><dd>${num(r.fuelLitresPer100Km)} l/100 km</dd></div>
                 ${r.consumptionSource === "car" ? `
-                    <tr><th>${t("row_battery_for_calc")}</th><td>${num(r.batteryPercent)}%</td></tr>
-                    <tr><th>${t("row_car_current_battery")}</th><td>${t("row_car_current_battery_value", { soc: num(r.stateOfCharge), range: num(r.electricRangeKm) })}</td></tr>
-                    <tr><th>${t("row_fuel")}</th><td>${t("row_fuel_value", { level: fuelLevel, range: fuelRange })}</td></tr>
+                    <div><dt>${t("row_battery_for_calc")}</dt><dd>${num(r.batteryPercent)}%</dd></div>
+                    <div><dt>${t("row_car_current_battery")}</dt><dd>${t("row_car_current_battery_value", { soc: num(r.stateOfCharge), range: num(r.electricRangeKm) })}</dd></div>
+                    <div><dt>${t("row_fuel")}</dt><dd>${t("row_fuel_value", { level: fuelLevel, range: fuelRange })}</dd></div>
                 ` : ""}
-                <tr><th>${t("row_full_charge")}</th><td>${num(r.fullChargeKwh)} kWh &rarr; ${formatCurrency(r.fullChargeCost)}</td></tr>
-            </tbody>
-        </table>
+                <div><dt>${t("row_full_charge")}</dt><dd>${num(r.fullChargeKwh)} kWh &rarr; ${formatCurrency(r.fullChargeCost)}</dd></div>
+        </dl>
         <p class="note">
             ${t("note_break_even", {
                 elecPrice: `<strong>${formatCurrency(r.breakEvenElecPrice)}/kWh</strong>`,
