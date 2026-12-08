@@ -610,3 +610,19 @@ form.panel .btn {
         text-align: left;
     }
 }
+
+.env-switch {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.env-switch.is-beta {
+    background: #f5a623;
+    border-color: #f5a623;
+    color: #000;
+    font-weight: 600;
+}
