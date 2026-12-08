@@ -239,12 +239,20 @@ function fetchDemoVehicle({ forceRefresh = false } = {}) {
             charging: {
                 status: {
                     state: "READY_FOR_CHARGING",
+                    plugConnectionState: "CONNECTED",
+                    plugLockState: "LOCKED",
+                    chargeType: "OFF",
                     battery: {
                         stateOfChargeInPercent: stateOfCharge,
                         remainingCruisingRangeInKm: Math.round(settings.batteryKwh * stateOfCharge / settings.evKwhPer100Km)
                     }
                 },
-                settings: { targetStateOfChargeInPercent: 80 }
+                settings: {
+                    targetStateOfChargeInPercent: 80,
+                    preferredChargeMode: "MANUAL",
+                    availableChargeModes: ["MANUAL", "TIMER", "PREFERRED_CHARGING_TIMES"],
+                    maxChargeCurrentAc: "MAXIMUM"
+                }
             },
             airConditioning: { state: "OFF" },
             parkingPosition: {
@@ -486,6 +494,109 @@ async function setAirConditioning(action, configuration) {
 
     const url = new URL(`${settings.baseUrl}/api/v1/vehicles/${encodeURIComponent(settings.vin)}/air-conditioning/${action}`);
     url.searchParams.set("apiKey", settings.apiKey);
+    const response = await fetch(url.toString(), request);
+    if (!response.ok) {
+        throw await toApiError(response);
+    }
+}
+
+
+function summarizeCharging(data) {
+    const vehicle = data?.vehicle ?? data;
+    const status = vehicle?.charging?.status;
+    const settings = vehicle?.charging?.settings;
+    const current = vehicle?.operations?.find((operation) => operation?.name === "setChargingCurrent");
+    const currentParameters = current?.vehicleDependentParameters?.map((parameter) => parameter?.name) ?? [];
+    const meters = firstNumber(status?.battery?.remainingCruisingRangeInMeters);
+
+    return {
+        supported: Boolean(vehicle?.charging),
+        state: status?.state || null,
+        errorReason: status?.chargingErrorReason || null,
+        chargeType: status?.chargeType || null,
+        plugConnectionState: status?.plugConnectionState || null,
+        plugLockState: status?.plugLockState || null,
+        powerKw: firstNumber(status?.chargePowerInKw),
+        rateKmPerHour: firstNumber(status?.chargingRateInKilometersPerHour),
+        remainingMinutes: firstNumber(status?.remainingTimeToFullyChargedInMinutes),
+        fullyChargedAt: status?.fullyChargedAt || null,
+        stateOfCharge: extractStateOfCharge(data),
+        rangeKm: meters === null ? firstNumber(status?.battery?.remainingCruisingRangeInKm) : meters / 1000,
+        targetSoc: firstNumber(settings?.targetStateOfChargeInPercent),
+        preferredChargeMode: settings?.preferredChargeMode || null,
+        availableChargeModes: Array.isArray(settings?.availableChargeModes) ? settings.availableChargeModes : [],
+        maxChargeCurrentAc: settings?.maxChargeCurrentAc || null,
+        maxChargeCurrentAcAmpere: firstNumber(settings?.maxChargeCurrentAcAmpere),
+        chargingCareMode: settings?.chargingCareMode || null,
+        batteryCareTargetSoc: firstNumber(settings?.batteryCareModeTargetValueInPercent),
+        autoUnlockPlugWhenCharged: settings?.autoUnlockPlugWhenCharged || null,
+        currentUnit: currentParameters.includes("maxChargingCurrentAmpere") ? "ampere"
+            : currentParameters.includes("chargingCurrent") ? "level"
+                : current ? null
+                    : settings?.maxChargeCurrentAcAmpere !== undefined ? "ampere"
+                        : settings?.maxChargeCurrentAc !== undefined ? "level" : null,
+        carCapturedAt: vehicle?.charging?.carCapturedTimestamp || null,
+        errors: describeVehicleErrors(data)
+    };
+}
+
+const CHARGING_COMMANDS = {
+    start: { path: "start", method: "POST" },
+    stop: { path: "stop", method: "POST" },
+    mode: { path: "mode", method: "PUT" },
+    current: { path: "current", method: "PUT" }
+};
+
+function buildChargingRequest(action, value) {
+    if (action === "mode") {
+        if (typeof value !== "string" || !value) {
+            throw new Error("Válassz töltési módot.");
+        }
+        return { chargeMode: value };
+    }
+    if (action === "current") {
+        if (value === "REDUCED" || value === "MAXIMUM") {
+            return { chargingCurrent: value };
+        }
+        const ampere = Number(value);
+        if (![5, 10, 13, 32].includes(ampere)) {
+            throw new Error("A töltőáram 5, 10, 13 vagy 32 A lehet.");
+        }
+        return { maxChargingCurrentAmpere: ampere };
+    }
+    return undefined;
+}
+
+async function sendChargingCommand(action, value) {
+    const settings = loadSkodaSettings();
+    const command = CHARGING_COMMANDS[action];
+
+    if (!command) {
+        throw new Error("Érvénytelen töltésvezérlési művelet.");
+    }
+    if (!isDemoMode(settings) && !isValidVin(settings.vin)) {
+        throw new Error("A VIN formátuma érvénytelen (17 karakter).");
+    }
+    const body = buildChargingRequest(action, value);
+
+    if (isDemoMode(settings)) {
+        const { data } = fetchDemoVehicle();
+        const charging = data.vehicle.charging;
+        if (action === "start") charging.status.state = "CHARGING";
+        if (action === "stop") charging.status.state = "READY_FOR_CHARGING";
+        if (action === "mode") charging.settings.preferredChargeMode = body.chargeMode;
+        if (action === "current" && body.chargingCurrent) charging.settings.maxChargeCurrentAc = body.chargingCurrent;
+        writeCachedVehicle("DEMO", data, SKODA_DEMO_CACHE_KEY);
+        return;
+    }
+
+    const url = new URL(`${settings.baseUrl}/api/v1/vehicles/${encodeURIComponent(settings.vin)}/charging/${command.path}`);
+    url.searchParams.set("apiKey", settings.apiKey);
+    const request = { method: command.method };
+    if (body) {
+        request.headers = { "Content-Type": "application/json" };
+        request.body = JSON.stringify(body);
+    }
     const response = await fetch(url.toString(), request);
     if (!response.ok) {
         throw await toApiError(response);
