@@ -85,6 +85,6 @@
 .gross-grid .hint { margin: 0; }
 .gross-grid .gross-submit { grid-column: 1 / -1; }
 .gross-grid .link-btn { align-self: flex-start; text-align: left; }
-@media (max-width: 600px) {
-    .gross-grid { grid-template-columns: minmax(0, 1fr); }
-}
+.result.gross-result { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+.result.gross-result .verdict { font-size: 1.2rem; }
+.result.gross-result .charger-metrics dd { font-size: 1.05rem; }
