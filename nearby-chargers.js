@@ -10,6 +10,7 @@ let chargerVehicle = null;
 let chargerVehicleMeta = null;
 let chargerHome = null;
 let chargerSearchDestination = null;
+let chargerSearchOriginPosition = null;
 const chargerAddressCache = new Map();
 let chargerBusy = false;
 let chargerMap = null;
@@ -326,7 +327,7 @@ function chargerPriceColors(chargers) {
 
 function renderChargerMap(chargers) {
     const container = chargerElements["charger-map"];
-    const origin = chargerSearchDestination?.position ?? chargerVehicle?.parkingPosition;
+    const origin = chargerSearchDestination?.position ?? chargerSearchOriginPosition ?? chargerVehicle?.parkingPosition;
     if (!NearbyChargers.validPosition(origin) || typeof L === "undefined") {
         container.hidden = true;
         if (typeof L === "undefined") chargerMessage("charger-warning", t("chargers_map_unavailable"), true);
@@ -472,7 +473,7 @@ function renderChargerResults(chargers) {
         const links = document.createElement("div");
         links.className = "link-row";
         const origin = NearbyChargers.validPosition(chargerVehicle?.parkingPosition)
-            ? chargerVehicle.parkingPosition : chargerSearchDestination.position;
+            ? chargerVehicle.parkingPosition : chargerSearchOriginPosition ?? chargerSearchDestination.position;
         const directions = document.createElement("a");
         directions.href = `https://www.google.com/maps/dir/?api=1&origin=${origin.latitude},${origin.longitude}&destination=${charger.lat},${charger.lng}&travelmode=driving`;
         directions.textContent = t("chargers_directions");
@@ -505,18 +506,28 @@ async function chargerSearchOrigin() {
         try { chargerSearchDestination = { address, position: await chargerGeocodeAddress(address) }; }
         catch { throw new Error(t("chargers_address_failed")); }
     }
-    const origin = chargerSearchDestination?.position ?? chargerVehicle?.parkingPosition;
-    if (!NearbyChargers.validPosition(origin)) throw new Error(t("parking_position_missing"));
     const range = chargerVehicle?.electricRangeKm;
     if (!chargerSearchDestination && !(typeof range === "number" && Number.isFinite(range) && range > 0)) {
         throw new Error(t("consumption_missing_ev"));
     }
+    let origin = chargerSearchDestination?.position ?? chargerVehicle?.parkingPosition;
+    if (!NearbyChargers.validPosition(origin) && !chargerSearchDestination) {
+        try {
+            const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: false, maximumAge: 60000, timeout: 10000
+            }));
+            origin = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        } catch { throw new Error(t("chargers_location_unavailable")); }
+    }
+    if (!NearbyChargers.validPosition(origin)) throw new Error(t("chargers_location_unavailable"));
+    chargerSearchOriginPosition = origin;
     return origin;
 }
 
 async function findNearbyChargers() {
     chargerElements["charger-list"].replaceChildren();
     chargerSearchDestination = null;
+    chargerSearchOriginPosition = null;
     renderChargerMap([]);
     if (!chargerCatalog) return;
     let origin;
