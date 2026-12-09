@@ -302,6 +302,38 @@ test("hybrid filter excludes expensive and unknown tariffs before routing, keeps
     assert.equal(vm.runInContext('chargerElements["charger-search-status"].textContent', context), "chargers_hybrid_unavailable");
 });
 
+test("nearby search falls back to browser location when the car position is unavailable", async () => {
+    const { context } = downloadPage();
+    const routed = [];
+    const results = [];
+    context.navigator = { geolocation: { getCurrentPosition(success, failure, options) {
+        assert.equal(options.enableHighAccuracy, false);
+        success({ coords: { latitude: 47.5, longitude: 20 } });
+    } } };
+    context.chargerHomePosition = async () => null;
+    context.renderChargerMap = () => {};
+    context.renderChargerResults = chargers => results.push(Array.from(chargers, charger => charger.id));
+    context.chargerDrivingDistances = async (position, candidates) => {
+        routed.push({ ...position, ids: Array.from(candidates, charger => charger.id) });
+        return candidates.map(() => 5);
+    };
+    context.source = catalog([station(1, 20.05)]);
+    vm.runInContext(`
+        chargerCatalog = source;
+        chargerVehicle = { parkingPosition: null, electricRangeKm: 100 };
+        chargerElements["charger-radius"].value = 25;
+        chargerElements["charger-reserve"].value = 10;
+    `, context);
+    await context.findNearbyChargers();
+    assert.deepEqual(routed, [{ latitude: 47.5, longitude: 20, ids: [1] }]);
+    assert.deepEqual(results, [[1]]);
+
+    context.navigator.geolocation.getCurrentPosition = (success, failure) => failure(new Error("denied"));
+    vm.runInContext("chargerVehicle = { parkingPosition: null, electricRangeKm: 100 }", context);
+    await context.findNearbyChargers();
+    assert.equal(vm.runInContext('chargerElements["charger-search-status"].textContent', context), "chargers_location_unavailable");
+});
+
 test("address lookup uses geocoding, caches successful lookups and rejects missing coordinates", async () => {
     const requests = [];
     const { context } = downloadPage(async url => {
