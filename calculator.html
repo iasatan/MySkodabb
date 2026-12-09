@@ -7,10 +7,8 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-title" content="MySkodabb" />
 <meta name="theme-color" content="#0e3a2f" />
-<title>Töltés kalkulátor | Škoda Utility</title>
+<title>Kalkulátorok | Škoda Utility</title>
 <link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="nearby-chargers.css" />
-<link rel="stylesheet" href="calculator.css" />
 <script src="theme.js"></script>
 </head>
 <body>
@@ -23,94 +21,43 @@
     <nav id="primary-nav">
         <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
         <a href="climate.html" data-i18n="nav_climate">Klíma</a>
-        <a href="calculator.html" class="active" data-i18n="nav_calculator">Töltés kalkulátor</a>
-        <a href="gross.html" data-i18n="nav_gross">Bruttó kWh ár</a>
+        <a href="charging.html" data-i18n="nav_charging">Töltés</a>
+        <a href="calculator.html" class="active" aria-current="page" data-i18n="nav_calculator">Kalkulátorok</a>
+        <a href="nearby-chargers.html" data-i18n="nav_chargers">Közeli töltők</a>
         <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
         <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
     </nav>
 </header>
 
-<main class="page gross-page calculator-page" data-mode="normal">
-    <p class="eyebrow" data-i18n="calc_eyebrow">Árkalkulátor</p>
-    <h1 data-i18n="calc_title">Töltés kalkulátor</h1>
+<main class="page calculator-home">
+    <p class="eyebrow" data-i18n="calc_home_eyebrow">Kalkulátorok</p>
+    <h1 data-i18n="calc_home_title">Kalkulátorok</h1>
+    <p class="lead" data-i18n="calc_home_lead">Válassz a különböző töltési és költségszámítások közül.</p>
 
-    <fieldset class="calculator-modes">
-        <legend class="sr-only" data-i18n="calc_mode">Mód</legend>
-        <label><input type="radio" name="calculator-mode" value="normal" checked /><span data-i18n="calc_normal">Normál</span></label>
-        <label><input type="radio" name="calculator-mode" value="expert" /><span data-i18n="calc_expert">Szakértő</span></label>
-    </fieldset>
-
-    <p class="lead expert-only" data-i18n="calc_lead">
-        Add meg az aktuális árakat és az utat, és megmondom, hogy a szükséges energiát
-        tölteni vagy benzinből előállítani olcsóbb.
-    </p>
-
-    <section class="calculator-car normal-only" aria-labelledby="car-data-title">
-        <div class="calculator-car-heading">
-            <h2 id="car-data-title" data-i18n="consumption_source_car">Autó adatai</h2>
-            <button type="button" id="refresh-normal" class="link-btn" data-i18n="btn_refresh_data">Adatok frissítése</button>
-        </div>
-        <dl class="calculator-car-metrics">
-            <div><dt data-i18n="label_battery">Akkumulátor töltöttség (%)</dt><dd id="normal-battery">--</dd></div>
-            <div><dt data-i18n="label_distance">Táv otthontól (km)</dt><dd id="normal-distance">--</dd></div>
-            <div><dt data-i18n="row_ev_range_now">Elektromos hatótáv most</dt><dd id="normal-range">--</dd></div>
-        </dl>
-        <output id="normal-status" class="hint"></output>
+    <section class="calculator-grid" aria-label="Calculators">
+        <a class="calculator-choice" href="charging-calculator.html">
+            <span class="calculator-choice-icon" aria-hidden="true">EV</span>
+            <h2 data-i18n="calc_home_charging_title">Töltés kalkulátor</h2>
+            <p data-i18n="calc_home_charging_text">Megéri-e tölteni az aktuális üzemanyag- és áramár mellett.</p>
+        </a>
+        <a class="calculator-choice" href="relative.html">
+            <span class="calculator-choice-icon" aria-hidden="true">RK</span>
+            <h2 data-i18n="calc_home_relative_title">Rokonkalkulátor</h2>
+            <p data-i18n="calc_home_relative_text">Visszatöltöd-e az oda vezető út energiáját látogatás közben.</p>
+        </a>
+        <a class="calculator-choice" href="gross.html">
+            <span class="calculator-choice-icon" aria-hidden="true">kWh</span>
+            <h2 data-i18n="calc_home_gross_title">Bruttó kWh ár</h2>
+            <p data-i18n="calc_home_gross_text">Számold ki a töltés teljes költségét díjakkal és parkolással együtt.</p>
+        </a>
     </section>
-
-    <form id="calc-form" class="gross-grid" novalidate>
-        <div class="field">
-            <label for="fuelPrice" id="fuelPrice-label">Üzemanyag ár (Ft/l)</label>
-            <input type="number" id="fuelPrice" min="0" step="0.1" value="710" required />
-        </div>
-        <div class="field">
-            <label for="elecPrice" id="elecPrice-label">Áram ár (Ft/kWh)</label>
-            <input type="number" id="elecPrice" min="0" step="0.1" value="40" required />
-        </div>
-        <div class="field expert-only">
-            <label for="battery" data-i18n="label_battery">Akkumulátor töltöttség (%)</label>
-            <input type="number" id="battery" min="0" max="100" step="1" value="20" required />
-            <div class="link-row">
-                <button type="button" id="refresh-data" class="link-btn" data-i18n="btn_refresh_data">Adatok frissítése</button>
-            </div>
-            <p class="hint" id="battery-hint"></p>
-        </div>
-        <div class="field expert-only">
-            <label for="distance" data-i18n="label_distance">Táv otthontól (km)</label>
-            <input type="number" id="distance" min="0" step="0.1" value="50" required />
-            <button type="button" id="route-distance" class="link-btn" data-i18n="btn_refresh_distance">Távolság frissítése az autó helyzete alapján</button>
-            <p class="hint" id="route-hint"></p>
-        </div>
-        <div class="field expert-only">
-            <label for="consumption-source" data-i18n="label_consumption_source">Fogyasztási adatok forrása</label>
-            <select id="consumption-source">
-                <option value="settings" data-i18n="consumption_source_settings">Beállítások</option>
-                <option value="car" data-i18n="consumption_source_car" selected>Autó adatai</option>
-                <option value="history" data-i18n="consumption_source_history">Utazási előzmények</option>
-            </select>
-            <p class="hint" id="consumption-hint" aria-live="polite" data-i18n="consumption_hint_settings">A Beállításokban megadott fogyasztási értékek használata.</p>
-        </div>
-        <div class="field expert-only">
-            <label for="targetSoc" data-i18n="label_targetSoc">Töltési limit hazaéréshez (%)</label>
-            <input type="number" id="targetSoc" min="0" max="100" step="1" value="50" />
-            <button type="button" id="set-limit" class="link-btn" data-i18n="btn_set_limit">Beállítás az autóban (Még nem elérhető)</button>
-            <p class="hint" id="limit-hint" data-i18n="limit_hint_default">Számítás után frissül, de kézzel átírható.</p>
-        </div>
-        <button class="btn gross-submit" type="submit" data-i18n="btn_calculate">Számítás</button>
-    </form>
-
-    <section id="result" class="result gross-result" aria-live="polite" hidden></section>
 </main>
 
 <footer class="footer">
     <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
 </footer>
 
-<script src="skodaApi.js"></script>
 <script src="i18n.js"></script>
-<script src="statistics-core.js"></script>
-<script src="consumption-history.js"></script>
 <script src="header.js"></script>
-<script src="calculator.js"></script>
 </body>
 </html>

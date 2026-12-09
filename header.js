@@ -1,29 +1,36 @@
 const navToggle = document.querySelector(".nav-toggle");
 const primaryNav = document.querySelector("#primary-nav");
 
-if (primaryNav && !primaryNav.querySelector('a[href="nearby-chargers.html"]')) {
-    const chargersLink = document.createElement("a");
-    chargersLink.href = "nearby-chargers.html";
-    chargersLink.dataset.i18n = "nav_chargers";
-    chargersLink.textContent = t("nav_chargers");
-    primaryNav.insertBefore(chargersLink, primaryNav.querySelector('a[href="statistics.html"]'));
-}
+if (primaryNav) {
+    const navItems = [
+        ["index.html", "nav_home"],
+        ["climate.html", "nav_climate"],
+        ["charging.html", "nav_charging"],
+        ["calculator.html", "nav_calculator"],
+        ["nearby-chargers.html", "nav_chargers"],
+        ["statistics.html", "nav_statistics"],
+        ["settings.html", "nav_settings"]
+    ];
+    const currentPage = location.pathname.split("/").pop() || "index.html";
+    const calculatorPages = new Set(["calculator.html", "charging-calculator.html", "relative.html", "gross.html"]);
+    const settingsPages = new Set(["settings.html", "data.html", "storage.html", "changelog.html"]);
 
-if (primaryNav && !primaryNav.querySelector('a[href="charging.html"]')) {
-    const chargingLink = document.createElement("a");
-    chargingLink.href = "charging.html";
-    chargingLink.dataset.i18n = "nav_charging";
-    chargingLink.textContent = t("nav_charging");
-    primaryNav.insertBefore(chargingLink, primaryNav.querySelector('a[href="calculator.html"]'));
-}
+    primaryNav.replaceChildren(...navItems.map(([href, i18nKey]) => {
+        const link = document.createElement("a");
+        link.href = href;
+        link.dataset.i18n = i18nKey;
+        link.textContent = t(i18nKey);
 
-if (primaryNav && !primaryNav.querySelector('a[href="relative.html"]')) {
-    const relativeLink = document.createElement("a");
-    relativeLink.href = "relative.html";
-    relativeLink.dataset.i18n = "nav_relative";
-    relativeLink.textContent = t("nav_relative");
-    if (location.pathname.endsWith("/relative.html")) relativeLink.classList.add("active");
-    primaryNav.insertBefore(relativeLink, primaryNav.querySelector('a[href="statistics.html"]'));
+        const isActive =
+            currentPage === href ||
+            (href === "calculator.html" && calculatorPages.has(currentPage)) ||
+            (href === "settings.html" && settingsPages.has(currentPage));
+        if (isActive) {
+            link.classList.add("active");
+            link.setAttribute("aria-current", "page");
+        }
+        return link;
+    }));
 }
 
 if (isDemoMode()) {
