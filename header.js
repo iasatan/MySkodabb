@@ -63,14 +63,7 @@ if (navToggle && primaryNav) {
     if (!topbar) return;
     const testMatch = location.pathname.match(/^(.*?\/)test(\/|$)/);
     const isBeta = Boolean(testMatch);
-    const base = isBeta ? testMatch[1] : location.pathname.replace(/[^/]*$/, "");
     const brandSub = topbar.querySelector(".brand-sub");
     if (isBeta && brandSub) brandSub.textContent = "Utility beta";
     document.title = isBeta ? document.title.replace(/Škoda Utility|MySkodabb/, "Škoda Utility beta") : document.title;
-
-    const link = document.createElement("a");
-    link.className = "env-switch" + (isBeta ? " is-beta" : "");
-    link.href = isBeta ? base : base + "test/";
-    link.textContent = isBeta ? "Škoda Utility beta → stabil verzió" : "Beta verzió →";
-    topbar.querySelector(".brand")?.after(link);
 })();
