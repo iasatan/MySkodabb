@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Garázs kalkulátor | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="nearby-chargers.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">ŠKODA</span><span class="brand-sub">Utility</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav"></nav>
+</header>
+<main class="page gross-page garage-page">
+    <a class="back-link" href="calculator.html" data-i18n="gross_back">&larr; Vissza</a>
+    <h1 data-i18n="garage_title">Garázs kalkulátor</h1>
+    <form id="garage-form" class="gross-grid" novalidate>
+        <div class="field">
+            <label for="garage-rent" data-i18n="garage_rent">Garázs bérleti díja (Ft/hó)</label>
+            <input id="garage-rent" type="number" min="0" step="any" inputmode="decimal" required />
+        </div>
+        <div class="field">
+            <label for="garage-price" data-i18n="garage_price">Áram ára a garázsban (Ft/kWh)</label>
+            <input id="garage-price" type="number" min="0" step="any" value="36" inputmode="decimal" required />
+        </div>
+        <div class="field">
+            <label for="garage-public" data-i18n="garage_public">Köztéri töltő ára (Ft/kWh)</label>
+            <input id="garage-public" type="number" min="0" step="any" inputmode="decimal" required aria-describedby="garage-charger-hint" />
+            <p class="hint" id="garage-charger-hint" aria-live="polite"></p>
+        </div>
+        <div class="field">
+            <label for="garage-distance" data-i18n="garage_distance">Havi távolság (km)</label>
+            <input id="garage-distance" type="number" min="0" step="any" inputmode="decimal" required aria-describedby="garage-distance-hint" />
+            <p class="hint" id="garage-distance-hint"></p>
+        </div>
+        <div class="field">
+            <label for="garage-consumption" data-i18n="garage_consumption">Elektromos fogyasztás (kWh/100 km)</label>
+            <input id="garage-consumption" type="number" min="0" step="any" inputmode="decimal" required aria-describedby="garage-consumption-hint" />
+            <p class="hint" id="garage-consumption-hint" aria-live="polite"></p>
+        </div>
+    </form>
+    <section class="gross-result" aria-live="polite">
+        <h2 data-i18n="gross_result">Eredmény</h2>
+        <p id="garage-verdict"></p>
+        <dl class="charger-metrics" id="garage-metrics"></dl>
+        <p class="hint" data-i18n="garage_note">A számítás a teljes havi távolságot elektromosnak feltételezi, 90%-os töltési hatásfokkal. A köztéri töltés egyéb díjait nem tartalmazza.</p>
+    </section>
+</main>
+<footer class="footer"><p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p></footer>
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="statistics-core.js"></script>
+<script src="nearby-chargers-core.js"></script>
+<script src="garage-core.js"></script>
+<script src="garage.js"></script>
+</body>
+</html>
