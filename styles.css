@@ -175,22 +175,178 @@ h1 {
 }
 
 .climate-panel {
-    max-width: 560px;
+    max-width: 620px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 2rem clamp(1rem, 5vw, 2.5rem);
+    border: 1px solid #e1e9e5;
+    box-shadow: 0 18px 48px rgba(14, 58, 47, .09);
+}
+
+.climate-page > h1,
+.climate-page > .lead {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.climate-page > .lead {
+    margin-top: -.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.climate-dial {
+    width: min(100%, 390px);
+    aspect-ratio: 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+}
+
+.climate-dial-track {
+    position: absolute;
+    inset: 3%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 225deg, #67a8e8 0deg, #8cb8e4 115deg, #d19ab5 195deg, #ec707a 270deg, transparent 270deg 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
+}
+
+.climate-dial-content {
+    width: 76%;
+    display: grid;
+    justify-items: center;
+    gap: .85rem;
+    text-align: center;
+}
+
+.climate-dial-content > label {
+    color: var(--ink);
+    font-weight: 650;
+    font-size: 1rem;
+}
+
+.climate-temperature-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .45rem;
 }
 
 .climate-panel .temperature-input {
     display: flex;
-    align-items: center;
-    gap: .6rem;
+    align-items: baseline;
+    justify-content: center;
+    gap: .1rem;
+    min-width: 0;
 }
 
 .climate-panel .temperature-input input {
-    width: 8rem;
+    width: 4.1ch;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: clamp(2.7rem, 12vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    appearance: textfield;
+}
+
+.climate-panel .temperature-input input::-webkit-inner-spin-button,
+.climate-panel .temperature-input input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.climate-panel .temperature-input input:focus {
+    outline: 0;
 }
 
 .climate-panel .temperature-unit {
-    color: var(--muted);
-    font-weight: 600;
+    align-self: flex-start;
+    color: var(--ink);
+    font-size: 1.8rem;
+    font-weight: 650;
+}
+
+.temperature-step {
+    width: 2.8rem;
+    height: 2.8rem;
+    flex: 0 0 2.8rem;
+    padding: 0;
+    border: 1px solid #d6dfdb;
+    border-radius: 50%;
+    background: #f2f5f3;
+    color: #438fd0;
+    font: inherit;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.temperature-step-up {
+    color: #df626d;
+}
+
+.temperature-step:hover:not(:disabled) {
+    background: #e8efeb;
+}
+
+.temperature-step:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.climate-dial-marker {
+    position: absolute;
+    top: 3%;
+    left: 50%;
+    width: 5px;
+    height: 19px;
+    border-radius: 0 0 3px 3px;
+    background: #fff;
+    transform: translateX(-50%);
+}
+
+.climate-actions {
+    width: min(100%, 390px);
+    display: grid;
+    justify-items: center;
+    gap: .65rem;
+}
+
+.climate-actions .actions {
+    width: min(100%, 300px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+form.panel .climate-actions .btn {
+    grid-column: auto;
+    justify-self: stretch;
+    margin: 0;
+    text-align: center;
+}
+
+.climate-power-setting {
+    width: 100%;
+    padding-top: 1.1rem;
+    border-top: 1px solid #e6ece9;
+}
+
+.climate-power-setting .hint {
+    margin: .25rem 0 0 1.65rem;
+}
+
+.climate-panel .temperature-input {
+    gap: .1rem;
 }
 
 .charging-panel {

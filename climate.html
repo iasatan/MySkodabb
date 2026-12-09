@@ -28,32 +28,42 @@
     </nav>
 </header>
 
-<main class="page">
+<main class="page climate-page">
     <h1 data-i18n="climate_title">Klímavezérlés</h1>
     <p class="lead" data-i18n="climate_lead">Állítsd be az utastér kívánt hőmérsékletét, majd indítsd el vagy állítsd le az autó klímáját.</p>
 
     <form id="climate-form" class="panel climate-panel" novalidate>
-        <div class="field">
-            <label for="target-temperature" data-i18n="climate_temperature">Célhőmérséklet (°C)</label>
-            <div class="temperature-input">
-                <input type="number" id="target-temperature" step="0.5" value="17" required inputmode="decimal" />
-                <span class="temperature-unit" aria-hidden="true">°C</span>
+        <div class="climate-dial" aria-label="Hőmérséklet beállítása">
+            <div class="climate-dial-track" aria-hidden="true"></div>
+            <div class="climate-dial-content">
+                <label for="target-temperature" data-i18n="climate_temperature">Célhőmérséklet (°C)</label>
+                <div class="climate-temperature-row">
+                    <button class="temperature-step" id="temperature-down" type="button" aria-label="Hőmérséklet csökkentése">−</button>
+                    <div class="temperature-input">
+                        <input type="number" id="target-temperature" step="0.5" value="17" required inputmode="decimal" />
+                        <span class="temperature-unit" aria-hidden="true">°</span>
+                    </div>
+                    <button class="temperature-step temperature-step-up" id="temperature-up" type="button" aria-label="Hőmérséklet növelése">+</button>
+                </div>
+            </div>
+            <span class="climate-dial-marker" aria-hidden="true"></span>
+        </div>
+
+        <div class="climate-actions">
+            <output id="climate-status" class="climate-status" aria-live="polite"></output>
+            <div class="actions">
+                <button class="btn" id="start-climate" type="submit" data-i18n="climate_start">Klíma indítása</button>
+                <button class="btn ghost danger" id="stop-climate" type="button" data-i18n="climate_stop">Klíma leállítása</button>
             </div>
         </div>
 
-        <div class="field checkbox">
+        <div class="field checkbox climate-power-setting">
             <label for="without-external-power">
                 <input type="checkbox" id="without-external-power" checked />
                 <span data-i18n="climate_without_power">Klíma engedélyezése külső áramforrás nélkül</span>
             </label>
             <p class="hint" data-i18n="climate_power_note">Bekapcsolva az autó a hajtóakkumulátort használhatja akkor is, ha nincs töltőre csatlakoztatva.</p>
         </div>
-
-        <div class="actions">
-            <button class="btn" id="start-climate" type="submit" data-i18n="climate_start">Klíma indítása</button>
-            <button class="btn ghost danger" id="stop-climate" type="button" data-i18n="climate_stop">Klíma leállítása</button>
-        </div>
-        <output id="climate-status" class="climate-status" aria-live="polite"></output>
     </form>
 </main>
 
