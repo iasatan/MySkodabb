@@ -203,6 +203,198 @@ h1 {
     min-width: 12rem;
 }
 
+.page.charging-page {
+    max-width: 1120px;
+}
+
+.charging-page > .lead {
+    margin: .45rem 0 1.5rem;
+}
+
+.charging-showcase {
+    display: grid;
+    grid-template-columns: minmax(280px, .9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(2rem, 7vw, 6rem);
+    margin: 1.5rem 0 1rem;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(118deg, #fff 0%, #fff 58%, #e8f8ef 58%, #f2fbf6 100%);
+    border: 1px solid #dcebe2;
+    border-radius: 22px;
+    box-shadow: 0 18px 48px rgba(14, 58, 47, .08);
+}
+
+.charging-showcase[hidden] {
+    display: none;
+}
+
+.charging-gauge-column {
+    display: grid;
+    justify-items: center;
+    gap: 1.2rem;
+}
+
+.charge-gauge {
+    --charge-progress: 0%;
+    width: clamp(220px, 30vw, 310px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(from 220deg, #13965d var(--charge-progress), #e5eee9 var(--charge-progress) 100%);
+    box-shadow: 0 14px 35px rgba(13, 118, 73, .14), inset 0 0 0 10px rgba(255, 255, 255, .6);
+    position: relative;
+}
+
+.charge-gauge::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid #e8efeb;
+    border-radius: inherit;
+    background: #fff;
+}
+
+.charge-gauge-center {
+    display: grid;
+    justify-items: center;
+    gap: .1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.charge-gauge-label,
+.charge-gauge-center > span:last-child {
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.charge-gauge-center strong {
+    color: #087c4b;
+    font-size: clamp(3.1rem, 6vw, 4.5rem);
+    line-height: 1.1;
+}
+
+.charge-limit-note {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.charge-limit-note strong {
+    color: var(--ink);
+}
+
+.charging-session {
+    min-width: 0;
+}
+
+.charging-session-eyebrow {
+    margin: 0 0 .4rem;
+    color: #087c4b;
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.charging-session h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    line-height: 1.12;
+}
+
+.charging-session-message {
+    min-height: 1.5rem;
+    margin: .55rem 0 1.7rem;
+    color: var(--muted);
+}
+
+.charging-session-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #cfdfd5;
+    border-bottom: 1px solid #cfdfd5;
+}
+
+.charging-session-stats > div {
+    min-width: 0;
+    padding: 1rem .75rem 1rem 0;
+}
+
+.charging-session-stats > div + div {
+    padding-left: .75rem;
+    border-left: 1px solid #cfdfd5;
+}
+
+.charging-session-stats span,
+.charging-session-stats strong {
+    display: block;
+}
+
+.charging-session-stats span {
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.charging-session-stats strong {
+    margin-top: .3rem;
+    color: var(--ink);
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.charging-showcase .charging-panel {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #cfdfd5;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.charging-showcase .charging-panel h2 {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.charging-showcase .charging-panel .temperature-input {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.charging-showcase .charging-panel .temperature-input input,
+.charging-showcase .charging-panel .temperature-input select {
+    min-width: 0;
+    flex: 1;
+}
+
+.charging-showcase .charging-panel .temperature-input .btn {
+    width: auto;
+    flex: 0 0 auto;
+    margin-top: 0;
+}
+
+.charging-page #charging-cards {
+    max-width: none;
+    padding: 1rem 0;
+}
+
+.charging-page #charging-cards:empty {
+    display: none;
+}
+
 .climate-status {
     min-height: 1.55rem;
     margin: 0;
@@ -549,6 +741,34 @@ form.panel .btn {
 
     .page {
         padding: 1.25rem 1rem 2rem;
+    }
+
+    .charging-showcase {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        padding: 1.5rem 1rem;
+        background: linear-gradient(180deg, #fff 0%, #fff 54%, #e8f8ef 54%, #f2fbf6 100%);
+        border-radius: 16px;
+    }
+
+    .charge-gauge {
+        width: min(74vw, 270px);
+    }
+
+    .charging-session-stats > div {
+        padding-right: .5rem;
+    }
+
+    .charging-session-stats > div + div {
+        padding-left: .5rem;
+    }
+
+    .charging-session-stats span {
+        font-size: .72rem;
+    }
+
+    .charging-session-stats strong {
+        font-size: .95rem;
     }
 
     .cards {

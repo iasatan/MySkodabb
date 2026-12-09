@@ -1,5 +1,7 @@
 const chargingHint = document.getElementById("charging-hint");
 const chargingCards = document.getElementById("charging-cards");
+const chargingShowcase = document.getElementById("charging-showcase");
+const chargeGauge = document.getElementById("charge-gauge");
 const chargingControls = document.getElementById("charging-controls");
 const chargingStatus = document.getElementById("charging-status");
 const refreshChargingButton = document.getElementById("refresh-charging");
@@ -52,34 +54,35 @@ function formatFullAt(iso) {
     return new Intl.DateTimeFormat(getLocale(), { dateStyle: "short", timeStyle: "short" }).format(date);
 }
 
-function plugText(summary) {
-    if (!summary.plugConnectionState) return null;
-    const base = summary.plugConnectionState === "CONNECTED" ? t("charging_plug_connected") : t("charging_plug_disconnected");
-    const lock = summary.plugLockState === "LOCKED" ? t("charging_plug_locked")
-        : summary.plugLockState === "UNLOCKED" ? t("charging_plug_unlocked") : null;
-    return lock ? `${base} (${lock})` : base;
-}
-
 function renderCards(summary) {
     chargingCards.textContent = "";
     const number = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
-    const whole = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 0 });
 
-    addCard(t("card_soc"), summary.stateOfCharge === null ? null : `${summary.stateOfCharge}%`);
-    addCard(t("card_charge_limit"), summary.targetSoc === null ? null : `${summary.targetSoc}%`);
-    addCard(t("card_charging_state"), summary.state ? label(STATE_LABELS[summary.state] || "", summary.state) : null);
-    addCard(t("card_ev_range"), summary.rangeKm === null ? null : `${whole.format(summary.rangeKm)} km`);
-    addCard(t("charging_power"), summary.powerKw === null ? null : `${number.format(summary.powerKw)} kW`);
     addCard(t("charging_rate"), summary.rateKmPerHour === null ? null : `${number.format(summary.rateKmPerHour)} km/h`);
-    addCard(t("charging_remaining"), formatDuration(summary.remainingMinutes));
-    addCard(t("charging_full_at"), formatFullAt(summary.fullyChargedAt));
     addCard(t("charging_type"), summary.chargeType && summary.chargeType !== "OFF" ? summary.chargeType : null);
-    addCard(t("charging_plug"), plugText(summary));
     addCard(t("charging_error_reason"), summary.errorReason);
     addCard(t("charging_care"), summary.chargingCareMode
         ? t(summary.chargingCareMode === "ACTIVATED" ? "charging_care_on" : "charging_care_off") : null);
-    addCard(t("charging_mode"), summary.preferredChargeMode
-        ? label(`charging_mode_${summary.preferredChargeMode}`, summary.preferredChargeMode) : null);
+}
+
+function renderShowcase(summary) {
+    const number = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
+    const whole = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 0 });
+    const soc = summary.stateOfCharge;
+    const state = summary.state ? label(STATE_LABELS[summary.state] || "", summary.state) : "--";
+    const range = summary.rangeKm === null ? "--" : `${whole.format(summary.rangeKm)} km`;
+    const power = summary.powerKw === null ? "--" : `${number.format(summary.powerKw)} kW`;
+    const socLabel = soc === null ? "--%" : `${soc}%`;
+
+    chargeGauge.style.setProperty("--charge-progress", `${Math.max(0, Math.min(100, soc ?? 0))}%`);
+    document.getElementById("charge-soc").textContent = socLabel;
+    document.getElementById("charge-range").textContent = range;
+    document.getElementById("charge-target").textContent = summary.targetSoc === null ? "--%" : `${summary.targetSoc}%`;
+    document.getElementById("charge-state").textContent = state;
+    document.getElementById("charge-session-message").textContent = summary.errorReason || "";
+    document.getElementById("charge-power").textContent = power;
+    document.getElementById("charge-remaining").textContent = formatDuration(summary.remainingMinutes) || "--";
+    document.getElementById("charge-full-at").textContent = formatFullAt(summary.fullyChargedAt) || "--";
 }
 
 function fillSelect(select, options, selected) {
@@ -128,11 +131,14 @@ async function loadCharging(forceRefresh) {
         const summary = summarizeCharging(result.data);
         chargingCards.textContent = "";
         if (!summary.supported) {
+            chargingShowcase.hidden = true;
             chargingControls.hidden = true;
             chargingHint.className = "hint error";
             chargingHint.textContent = [t("charging_unsupported"), summary.errors].filter(Boolean).join(" ");
             return;
         }
+        chargingShowcase.hidden = false;
+        renderShowcase(summary);
         renderCards(summary);
         renderControls(summary);
         const source = result.demo ? t("source_demo") : result.fromCache ? t("source_cache") : t("source_fresh");
@@ -141,6 +147,7 @@ async function loadCharging(forceRefresh) {
             + (summary.errors ? t("hint_missing", { errors: summary.errors }) : "");
     } catch (error) {
         chargingCards.textContent = "";
+        chargingShowcase.hidden = true;
         chargingControls.hidden = true;
         chargingHint.className = "hint error";
         chargingHint.textContent = error.message;
