@@ -1,0 +1,33 @@
+html:has(.calculator-page) { scrollbar-gutter: stable; }
+.calculator-page[data-mode="normal"] .expert-only,
+.calculator-page[data-mode="expert"] .normal-only { display: none; }
+.calculator-modes .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.calculator-modes { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 18rem; max-width: 100%; min-width: 0; box-sizing: border-box; gap: 3px; padding: 3px; margin: 1rem 0; border: 1px solid var(--muted); border-radius: 6px; }
+.calculator-modes label { position: relative; min-width: 0; cursor: pointer; }
+.calculator-modes input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.calculator-modes span { display: grid; place-items: center; min-height: 44px; box-sizing: border-box; padding: .55rem 1rem; border-radius: 3px; font-weight: 600; white-space: nowrap; }
+.calculator-modes input:checked + span { background: var(--emerald); color: #fff; }
+.calculator-modes input:focus-visible + span { outline: 2px solid var(--emerald); outline-offset: 3px; }
+.calculator-car { padding: .5rem 0 1rem; border-bottom: 1px solid var(--muted); }
+.calculator-car-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.calculator-car-heading h2 { font-size: 1.1rem; margin: .5rem 0; }
+#normal-status { display: block; margin-top: 1rem; }
+.calculator-car-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.calculator-car-metrics dt { color: var(--muted); font-size: .85rem; }
+.calculator-car-metrics dd { margin: .35rem 0 0; font-size: 1.4rem; font-weight: 700; }
+.calculator-page .calculator-modes,
+.calculator-page .calculator-car-metrics { letter-spacing: 0; }
+.calculator-page[data-mode="normal"] .gross-grid input { border-radius: 6px; }
+.calculator-page[data-mode="normal"] .result { border-radius: 6px; }
+.calculator-page .result[hidden] { display: none; }
+.calculator-page button:disabled { opacity: .6; cursor: wait; }
+.calculator-page .charger-metrics > div { min-width: 0; }
+.calculator-page .charger-metrics dt,
+.calculator-page .charger-metrics dd { overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+    .calculator-modes { display: grid; width: 100%; }
+    .calculator-car-metrics { grid-template-columns: 1fr; gap: .75rem; }
+    .calculator-car-metrics > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    .calculator-car-metrics dd { flex-shrink: 0; font-size: 1.15rem; }
+    .calculator-page[data-mode="normal"] .charger-metrics { grid-template-columns: 1fr; }
+}
