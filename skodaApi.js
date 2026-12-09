@@ -149,13 +149,13 @@ function clearSkodaSettings() {
     try { indexedDB.deleteDatabase("myskodabb-chargers"); } catch {}
 }
 
-function readCachedVehicle(vin, cacheKey = SKODA_CACHE_KEY) {
+function readCachedVehicle(vin, cacheKey = SKODA_CACHE_KEY, { includeExpired = false } = {}) {
     try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
-        if (!cached || cached.vin !== vin) {
+        if (!cached || cached.vin !== vin || !Number.isFinite(cached.fetchedAt)) {
             return null;
         }
-        return Date.now() - cached.fetchedAt < SKODA_CACHE_TTL_MS ? cached : null;
+        return includeExpired || Date.now() - cached.fetchedAt < SKODA_CACHE_TTL_MS ? cached : null;
     } catch {
         return null;
     }
@@ -332,7 +332,7 @@ async function requestVehicle({ apiKey, vin, baseUrl, keyInQuery }) {
     });
 }
 
-async function fetchVehicle({ forceRefresh = false, cachedOnly = false } = {}) {
+async function fetchVehicle({ forceRefresh = false, cachedOnly = false, allowStale = false } = {}) {
     const settings = loadSkodaSettings();
 
     if (isDemoMode(settings)) {
@@ -342,8 +342,8 @@ async function fetchVehicle({ forceRefresh = false, cachedOnly = false } = {}) {
         throw new Error("A VIN formátuma érvénytelen (17 karakter).");
     }
 
-    const cached = readCachedVehicle(settings.vin);
-    if (cached) {
+    const cached = readCachedVehicle(settings.vin, SKODA_CACHE_KEY, { includeExpired: allowStale });
+    if (cached && !forceRefresh && Date.now() - cached.fetchedAt < SKODA_CACHE_TTL_MS) {
         return { data: cached.data, fetchedAt: cached.fetchedAt, fromCache: true,
             consumptionStorageError: recordConsumption(cached, settings) };
     }
@@ -352,9 +352,18 @@ async function fetchVehicle({ forceRefresh = false, cachedOnly = false } = {}) {
         throw new Error("Nincs érvényes, elcachelt autóadat. Előbb kérj le friss adatot.");
     }
 
-    const response = await requestVehicle(settings);
-    if (!response.ok) {
-        throw await toApiError(response);
+    let response;
+    try {
+        response = await requestVehicle(settings);
+        if (!response.ok) {
+            throw await toApiError(response);
+        }
+    } catch (error) {
+        if (allowStale && cached) {
+            return { data: cached.data, fetchedAt: cached.fetchedAt, fromCache: true, stale: true,
+                staleReason: error.message, consumptionStorageError: recordConsumption(cached, settings) };
+        }
+        throw error;
     }
 
     const data = await response.json();

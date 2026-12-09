@@ -29,6 +29,24 @@ function label(key, fallback) {
     return text === key ? fallback : text;
 }
 
+function chargingDataSource(result) {
+    if (result.stale) return t("source_stale");
+    if (result.demo) return t("source_demo");
+    if (result.fromCache) return t("source_cache");
+    return t("source_fresh");
+}
+
+function showUnavailableCharging(summary, result) {
+    chargingShowcase.hidden = !summary.errors;
+    if (summary.errors) renderShowcase(summary);
+    chargingControls.hidden = true;
+    chargingHint.className = summary.errors ? "hint" : "hint error";
+    chargingHint.textContent = summary.errors
+        ? t("charging_temporarily_unavailable", { errors: summary.errors })
+        : t("charging_unsupported");
+    if (result.stale) chargingHint.textContent += t("charging_stale", { reason: result.staleReason });
+}
+
 function addCard(title, value) {
     if (value === null || value === undefined || value === "") return;
     const card = document.createElement("article");
@@ -96,7 +114,7 @@ function fillSelect(select, options, selected) {
     }
 }
 
-function renderControls(summary) {
+function renderControls(summary, readOnly) {
     chargingControls.hidden = !summary.supported;
     if (summary.targetSoc !== null) limitInput.value = summary.targetSoc;
 
@@ -115,6 +133,7 @@ function renderControls(summary) {
             ["MAXIMUM", t("charging_current_maximum")]
         ], summary.maxChargeCurrentAc);
     }
+    for (const element of chargingControls.querySelectorAll("button, input, select")) element.disabled = readOnly;
 }
 
 function setBusy(busy) {
@@ -127,24 +146,23 @@ async function loadCharging(forceRefresh) {
     chargingHint.className = "hint";
     chargingHint.textContent = t("loading");
     try {
-        const result = await fetchVehicle({ forceRefresh });
+        const result = await fetchVehicle({ forceRefresh, allowStale: true });
         const summary = summarizeCharging(result.data);
         chargingCards.textContent = "";
         if (!summary.supported) {
-            chargingShowcase.hidden = true;
-            chargingControls.hidden = true;
-            chargingHint.className = "hint error";
-            chargingHint.textContent = [t("charging_unsupported"), summary.errors].filter(Boolean).join(" ");
+            showUnavailableCharging(summary, result);
             return;
         }
         chargingShowcase.hidden = false;
         renderShowcase(summary);
         renderCards(summary);
-        renderControls(summary);
-        const source = result.demo ? t("source_demo") : result.fromCache ? t("source_cache") : t("source_fresh");
+        renderControls(summary, result.fromCache);
+        const source = chargingDataSource(result);
         const time = new Intl.DateTimeFormat(getLocale(), { hour: "2-digit", minute: "2-digit" }).format(result.fetchedAt);
         chargingHint.textContent = t("charging_data", { source, time })
             + (summary.errors ? t("hint_missing", { errors: summary.errors }) : "");
+        if (result.stale) chargingHint.textContent += t("charging_stale", { reason: result.staleReason });
+        else if (result.fromCache) chargingHint.textContent += t("charging_cached_readonly");
     } catch (error) {
         chargingCards.textContent = "";
         chargingShowcase.hidden = true;
