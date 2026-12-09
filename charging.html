@@ -29,50 +29,72 @@
     </nav>
 </header>
 
-<main class="page">
+<main class="page charging-page">
     <div class="section-head">
         <h1 data-i18n="charging_title">Töltés</h1>
         <button class="link-btn" id="refresh-charging" type="button" data-i18n="refresh">Frissítés</button>
     </div>
-    <p class="lead" data-i18n="charging_lead">Kövesd a töltés állapotát, és indítsd, állítsd le vagy hangold a töltést.</p>
     <p class="hint" id="charging-hint" aria-live="polite"></p>
 
-    <section class="cards" id="charging-cards"></section>
-
-    <section class="panel charging-panel" id="charging-controls" hidden>
-        <h2 data-i18n="charging_controls">Vezérlés</h2>
-        <div class="actions">
-            <button class="btn" id="start-charging" type="button" data-i18n="charging_start">Töltés indítása</button>
-            <button class="btn ghost danger" id="stop-charging" type="button" data-i18n="charging_stop">Töltés leállítása</button>
+    <section class="charging-showcase" id="charging-showcase" aria-label="Charging status" hidden>
+        <div class="charging-gauge-column">
+            <div class="charge-gauge" id="charge-gauge">
+                <div class="charge-gauge-center">
+                    <span class="charge-gauge-label" data-i18n="card_soc">Töltöttség</span>
+                    <strong id="charge-soc">--%</strong>
+                    <span id="charge-range">-- km</span>
+                </div>
+            </div>
+            <div class="charge-limit-note"><span data-i18n="charging_limit">Töltési határ (%)</span><strong id="charge-target">--%</strong></div>
+        </div>
+        <div class="charging-session">
+            <p class="charging-session-eyebrow" data-i18n="card_charging_state">Töltés állapota</p>
+            <h2 id="charge-state">--</h2>
+            <p class="charging-session-message" id="charge-session-message"></p>
+            <div class="charging-session-stats">
+                <div><span data-i18n="charging_power">Töltési teljesítmény</span><strong id="charge-power">--</strong></div>
+                <div><span data-i18n="charging_remaining">Hátralévő idő</span><strong id="charge-remaining">--</strong></div>
+                <div><span data-i18n="charging_full_at">Teljes töltöttség</span><strong id="charge-full-at">--</strong></div>
+            </div>
         </div>
 
-        <form id="limit-form" class="field" novalidate>
-            <label for="charge-limit" data-i18n="charging_limit">Töltési határ (%)</label>
-            <div class="temperature-input">
-                <input type="number" id="charge-limit" min="50" max="100" step="10" value="80" inputmode="numeric" />
-                <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+        <section class="panel charging-panel" id="charging-controls" hidden>
+            <h2 data-i18n="charging_controls">Vezérlés</h2>
+            <div class="actions">
+                <button class="btn" id="start-charging" type="button" data-i18n="charging_start">Töltés indítása</button>
+                <button class="btn ghost danger" id="stop-charging" type="button" data-i18n="charging_stop">Töltés leállítása</button>
             </div>
-            <p class="hint" data-i18n="charging_limit_note">Az autók általában 50 és 100 között, 10-es lépésekben fogadják el.</p>
-        </form>
 
-        <form id="mode-form" class="field" hidden>
-            <label for="charge-mode" data-i18n="charging_mode">Töltési mód</label>
-            <div class="temperature-input">
-                <select id="charge-mode"></select>
-                <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
-            </div>
-        </form>
+            <form id="limit-form" class="field" novalidate>
+                <label for="charge-limit" data-i18n="charging_limit">Töltési határ (%)</label>
+                <div class="temperature-input">
+                    <input type="number" id="charge-limit" min="50" max="100" step="10" value="80" inputmode="numeric" />
+                    <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+                </div>
+                <p class="hint" data-i18n="charging_limit_note">Az autók általában 50 és 100 között, 10-es lépésekben fogadják el.</p>
+            </form>
 
-        <form id="current-form" class="field" hidden>
-            <label for="charge-current" data-i18n="charging_current">Maximális töltőáram</label>
-            <div class="temperature-input">
-                <select id="charge-current"></select>
-                <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
-            </div>
-        </form>
+            <form id="mode-form" class="field" hidden>
+                <label for="charge-mode" data-i18n="charging_mode">Töltési mód</label>
+                <div class="temperature-input">
+                    <select id="charge-mode"></select>
+                    <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+                </div>
+            </form>
 
-        <output id="charging-status" class="climate-status" aria-live="polite"></output>
+            <form id="current-form" class="field" hidden>
+                <label for="charge-current" data-i18n="charging_current">Maximális töltőáram</label>
+                <div class="temperature-input">
+                    <select id="charge-current"></select>
+                    <button class="btn ghost" type="submit" data-i18n="charging_apply">Beállítás</button>
+                </div>
+            </form>
+
+            <output id="charging-status" class="climate-status" aria-live="polite"></output>
+        </section>
     </section>
+
+    <section class="cards" id="charging-cards"></section>
 </main>
 
 <footer class="footer">
