@@ -46,6 +46,17 @@ function renderMap({ latitude, longitude }) {
     mapPanel.hidden = false;
 }
 
+function vehicleDataSource(meta) {
+    if (meta.stale) return t("source_stale");
+    if (meta.demo) return t("source_demo");
+    if (meta.fromCache) return t("source_cache");
+    return t("source_fresh");
+}
+
+function staleVehicleNotice(meta) {
+    return meta.stale ? t("hint_stale", { reason: meta.staleReason }) : "";
+}
+
 function render(summary, meta) {
     vehicleCards.textContent = "";
     mapPanel.hidden = true;
@@ -66,10 +77,11 @@ function render(summary, meta) {
         renderMap(summary.parkingPosition);
     }
 
-    const source = meta.demo ? t("source_demo") : meta.fromCache ? t("source_cache") : t("source_fresh");
+    const source = vehicleDataSource(meta);
     const missing = summary.errors ? t("hint_missing", { errors: summary.errors }) : "";
     vehicleHint.className = "hint";
-    vehicleHint.textContent = t("hint_data", { source, time: timeFormat().format(meta.fetchedAt) }) + missing;
+    vehicleHint.textContent = t("hint_data", { source, time: timeFormat().format(meta.fetchedAt) }) + missing
+        + staleVehicleNotice(meta);
     if (meta.consumptionStorageError) {
         vehicleHint.classList.add("error");
         vehicleHint.textContent += ` ${t(meta.consumptionStorageError)}`;
@@ -81,7 +93,7 @@ async function loadVehicle(forceRefresh) {
     vehicleHint.className = "hint";
     vehicleHint.textContent = t("loading");
     try {
-        const result = await fetchVehicle({ forceRefresh });
+        const result = await fetchVehicle({ forceRefresh, allowStale: true });
         render(summarizeVehicle(result.data), result);
     } catch (error) {
         vehicleCards.textContent = "";

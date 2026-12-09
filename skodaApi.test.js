@@ -101,6 +101,31 @@ test("complete credentials use live requests even when demo data exists", async 
     assert.equal(requests.length, 1);
 });
 
+test("force refresh bypasses a valid live cache", async () => {
+    const { context, requests } = app({ apiKey: "key", vin: "TMBJJ7NE0J0123456" });
+    await context.fetchVehicle();
+    const refreshed = await context.fetchVehicle({ forceRefresh: true });
+    assert.equal(refreshed.fromCache, false);
+    assert.equal(requests.length, 2);
+});
+
+test("pages opting into stale fallback retain expired vehicle data after a failed refresh", async () => {
+    const vin = "TMBJJ7NE0J0123456";
+    const { context, storage } = app({ apiKey: "key", vin });
+    const fetchedAt = Date.now() - 60 * 60 * 1000 - 1;
+    const data = { vehicle: { charging: { status: { battery: { stateOfChargeInPercent: 42 } } } } };
+    storage.set("skoda-utility-vehicle-cache", JSON.stringify({ vin, fetchedAt, data }));
+    context.fetch = async () => { throw new Error("Vehicle is moving"); };
+
+    await assert.rejects(context.fetchVehicle({ forceRefresh: true }));
+    const result = await context.fetchVehicle({ forceRefresh: true, allowStale: true });
+    assert.equal(result.stale, true);
+    assert.equal(result.fromCache, true);
+    assert.equal(result.fetchedAt, fetchedAt);
+    assert.equal(result.staleReason, "Vehicle is moving");
+    assert.equal(context.summarizeVehicle(result.data).stateOfCharge, 42);
+});
+
 test("missing-credentials warning and demo notice follow the selected language", () => {
     const { context } = app({ language: "en" });
     assert.equal(context.t("credentials_missing"), "The API key or VIN is missing. Enter them on the Settings page.");
