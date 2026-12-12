@@ -1073,3 +1073,11 @@ form.panel .btn {
     color: #000;
     font-weight: 600;
 }
+
+.loss-table-wrap { overflow-x: auto; }
+.loss-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.loss-table th, .loss-table td { padding: .5rem .6rem; text-align: right; border-bottom: 1px solid rgba(128, 128, 128, .3); white-space: nowrap; }
+.loss-table th:first-child, .loss-table td:first-child { text-align: left; }
+.loss-table tr.selected td { font-weight: 700; background: rgba(128, 128, 128, .15); }
+.loss-table .loss-na { text-align: left; white-space: normal; }
+.loss-page select { width: 100%; }
