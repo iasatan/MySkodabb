@@ -7,22 +7,12 @@ const mapLink = document.getElementById("map-link");
 const googleMapLink = document.getElementById("google-map-link");
 const appleMapLink = document.getElementById("apple-map-link");
 
-const specBattery = document.getElementById("spec-battery");
-const specFuel = document.getElementById("spec-fuel");
-const specFuelSource = document.getElementById("spec-fuel-source");
-const specEv = document.getElementById("spec-ev");
-const specEvSource = document.getElementById("spec-ev-source");
-
 function timeFormat() {
     return new Intl.DateTimeFormat(getLocale(), { hour: "2-digit", minute: "2-digit" });
 }
 function numberFormat() {
     return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 0 });
 }
-function decimalFormat() {
-    return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 });
-}
-
 const LOCK_LABELS = { YES: "lock_yes", NO: "lock_no" };
 const CHARGING_LABELS = {
     CHARGING: "charging_charging",
@@ -56,35 +46,15 @@ function renderMap({ latitude, longitude }) {
     mapPanel.hidden = false;
 }
 
-function renderSpecs(summary) {
-    const settings = loadSkodaSettings();
-    const decimal = decimalFormat();
+function vehicleDataSource(meta) {
+    if (meta.stale) return t("source_stale");
+    if (meta.demo) return t("source_demo");
+    if (meta.fromCache) return t("source_cache");
+    return t("source_fresh");
+}
 
-    specBattery.textContent = `${decimal.format(settings.batteryKwh)} kWh`;
-
-    let evKwhPer100Km = null;
-    if (summary.stateOfCharge !== null && summary.electricRangeKm) {
-        evKwhPer100Km = settings.batteryKwh * (summary.stateOfCharge / 100) / summary.electricRangeKm * 100;
-    }
-    if (evKwhPer100Km !== null && Number.isFinite(evKwhPer100Km)) {
-        specEv.textContent = `${decimal.format(evKwhPer100Km)} kWh/100 km`;
-        specEvSource.textContent = t("source_car");
-    } else {
-        specEv.textContent = `${decimal.format(settings.evKwhPer100Km)} kWh/100 km`;
-        specEvSource.textContent = t("source_settings");
-    }
-
-    let fuelLitresPer100Km = null;
-    if (summary.fuelLevelPercent !== null && summary.fuelRangeKm) {
-        fuelLitresPer100Km = settings.fuelTankLitres * (summary.fuelLevelPercent / 100) / summary.fuelRangeKm * 100;
-    }
-    if (fuelLitresPer100Km !== null && Number.isFinite(fuelLitresPer100Km)) {
-        specFuel.textContent = `${decimal.format(fuelLitresPer100Km)} l/100 km`;
-        specFuelSource.textContent = t("source_car");
-    } else {
-        specFuel.textContent = `${decimal.format(settings.fuelLitresPer100Km)} l/100 km`;
-        specFuelSource.textContent = t("source_settings");
-    }
+function staleVehicleNotice(meta) {
+    return meta.stale ? t("hint_stale", { reason: meta.staleReason }) : "";
 }
 
 function render(summary, meta) {
@@ -107,12 +77,11 @@ function render(summary, meta) {
         renderMap(summary.parkingPosition);
     }
 
-    renderSpecs(summary);
-
-    const source = meta.demo ? t("source_demo") : meta.fromCache ? t("source_cache") : t("source_fresh");
+    const source = vehicleDataSource(meta);
     const missing = summary.errors ? t("hint_missing", { errors: summary.errors }) : "";
     vehicleHint.className = "hint";
-    vehicleHint.textContent = t("hint_data", { source, time: timeFormat().format(meta.fetchedAt) }) + missing;
+    vehicleHint.textContent = t("hint_data", { source, time: timeFormat().format(meta.fetchedAt) }) + missing
+        + staleVehicleNotice(meta);
     if (meta.consumptionStorageError) {
         vehicleHint.classList.add("error");
         vehicleHint.textContent += ` ${t(meta.consumptionStorageError)}`;
@@ -124,12 +93,11 @@ async function loadVehicle(forceRefresh) {
     vehicleHint.className = "hint";
     vehicleHint.textContent = t("loading");
     try {
-        const result = await fetchVehicle({ forceRefresh });
+        const result = await fetchVehicle({ forceRefresh, allowStale: true });
         render(summarizeVehicle(result.data), result);
     } catch (error) {
         vehicleCards.textContent = "";
         mapPanel.hidden = true;
-        renderSpecs({ stateOfCharge: null, electricRangeKm: null, fuelLevelPercent: null, fuelRangeKm: null });
         vehicleHint.className = "hint error";
         vehicleHint.textContent = error.message;
     } finally {
@@ -139,6 +107,5 @@ async function loadVehicle(forceRefresh) {
 
 refreshVehicleBtn.addEventListener("click", () => loadVehicle(true));
 window.addEventListener("DOMContentLoaded", () => {
-    renderSpecs({ stateOfCharge: null, electricRangeKm: null, fuelLevelPercent: null, fuelRangeKm: null });
     loadVehicle(false);
 });

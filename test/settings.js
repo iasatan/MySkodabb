@@ -50,6 +50,19 @@ themeInput.addEventListener("change", () => saveTheme(themeInput.value));
 function renderFuelPriceLabel() {
     document.getElementById("settings-fuel-price-label").textContent = t("label_fuelPrice", { unit: `${currencyInput.value}/l` });
 }
+
+(() => {
+    const envSwitch = document.getElementById("env-switch");
+    if (!envSwitch) return;
+
+    const testMatch = location.pathname.match(/^(.*?\/)test(\/|$)/);
+    const isBeta = Boolean(testMatch);
+    const base = isBeta ? testMatch[1] : location.pathname.replace(/[^/]*$/, "");
+
+    envSwitch.href = isBeta ? base : base + "test/";
+    envSwitch.classList.toggle("is-beta", isBeta);
+    envSwitch.textContent = t(isBeta ? "env_stable" : "env_beta");
+})();
 currencyInput.addEventListener("change", renderFuelPriceLabel);
 renderFuelPriceLabel();
 

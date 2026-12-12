@@ -8,6 +8,63 @@ const routeHint = document.getElementById("route-hint");
 const consumptionSourceInput = document.getElementById("consumption-source");
 const consumptionHint = document.getElementById("consumption-hint");
 delete consumptionHint.dataset.i18n;
+const calculatorPage = document.querySelector(".calculator-page");
+const normalStatus = document.getElementById("normal-status");
+const refreshNormalBtn = document.getElementById("refresh-normal");
+let normalData = null;
+let normalLoading = false;
+let expertInitialized = false;
+
+function isNormalMode() {
+    return calculatorPage.dataset.mode === "normal";
+}
+
+document.querySelectorAll('[name="calculator-mode"]').forEach((input) => {
+    input.addEventListener("change", async () => {
+        calculatorPage.dataset.mode = input.value;
+        if (!isNormalMode() && !expertInitialized) await initializeExpertData();
+        if (isNormalMode() && !normalData && !normalLoading) await loadNormalData();
+        else runCalculation(false);
+    });
+});
+
+refreshNormalBtn.addEventListener("click", () => loadNormalData(true));
+
+async function loadNormalData(forceRefresh = false) {
+    normalLoading = true;
+    normalData = null;
+    refreshNormalBtn.disabled = true;
+    normalStatus.className = "hint";
+    normalStatus.textContent = t("data_fetching");
+    ["normal-battery", "normal-distance", "normal-range"].forEach((id) => {
+        document.getElementById(id).textContent = "--";
+    });
+    if (isNormalMode()) resultBox.hidden = true;
+    try {
+        const result = await fetchVehicle({ forceRefresh });
+        const consumption = calculateCarConsumption(result);
+        const distance = await fetchRouteDistance(result);
+        if (!Number.isFinite(distance) || distance < 0) throw new Error(t("route_failed"));
+        normalData = { battery: consumption.stateOfCharge, distance, consumption };
+        document.getElementById("normal-battery").textContent = `${num(normalData.battery)}%`;
+        document.getElementById("normal-distance").textContent = `${num(distance)} km`;
+        document.getElementById("normal-range").textContent = `${num(consumption.electricRangeKm)} km`;
+        normalStatus.textContent = t("calc_car_updated", {
+            time: new Intl.DateTimeFormat(getLocale(), { dateStyle: "short", timeStyle: "short" }).format(result.fetchedAt)
+        }) + ` (${t(result.fromCache ? "source_cache" : "source_fresh")})`;
+        if (result.consumptionStorageError) {
+            normalStatus.classList.add("error");
+            normalStatus.textContent += ` ${t(result.consumptionStorageError)}`;
+        }
+    } catch (error) {
+        normalStatus.className = "hint error";
+        normalStatus.textContent = error.message;
+    } finally {
+        normalLoading = false;
+        refreshNormalBtn.disabled = false;
+        runCalculation(false);
+    }
+}
 
 function num(value) {
     return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value);
@@ -16,25 +73,27 @@ function num(value) {
 function initLocalizedLabels() {
     document.getElementById("fuelPrice-label").textContent = t("label_fuelPrice", { unit: getCurrencyUnit("fuel") });
     document.getElementById("elecPrice-label").textContent = t("label_elecPrice", { unit: getCurrencyUnit("elec") });
-    const settings = loadSkodaSettings();
-    document.getElementById("assumptions-list").innerHTML = `
-        <li>${t("assumption_battery", { value: num(settings.batteryKwh) })}</li>
-        <li>${t("assumption_hybrid", { value: num(settings.fuelLitresPer100Km) })}</li>
-        <li>${t("assumption_ev", { value: num(settings.evKwhPer100Km) })}</li>
-        <li>${t("assumption_loss")}</li>
-    `;
 }
 document.addEventListener("DOMContentLoaded", initLocalizedLabels);
 
 function readCalculationInputs() {
-    const fuelPrice = Number(document.getElementById("fuelPrice").value);
-    const elecPrice = Number(document.getElementById("elecPrice").value);
-    const battery = Number(document.getElementById("battery").value);
-    const distance = Number(distanceInput.value);
+    const fuelPrice = Number(document.getElementById("fuelPrice").value || Number.NaN);
+    const elecPrice = Number(document.getElementById("elecPrice").value || Number.NaN);
+    const battery = isNormalMode() ? normalData?.battery : Number(document.getElementById("battery").value);
+    const distance = isNormalMode() ? normalData?.distance : Number(distanceInput.value);
     return { fuelPrice, elecPrice, battery, distance };
 }
 
 function runCalculation(showError = true) {
+    if (isNormalMode() && (!normalData || normalLoading)) {
+        resultBox.hidden = true;
+        if (showError && !normalLoading) {
+            resultBox.hidden = false;
+            resultBox.className = "result";
+            resultBox.textContent = t("calc_data_required");
+        }
+        return;
+    }
     const { fuelPrice, elecPrice, battery, distance } = readCalculationInputs();
     const valid =
         [fuelPrice, elecPrice, battery, distance].every((v) => Number.isFinite(v) && v >= 0) &&
@@ -42,6 +101,7 @@ function runCalculation(showError = true) {
 
     if (!valid) {
         if (!showError) {
+            resultBox.hidden = true;
             return;
         }
         resultBox.hidden = false;
@@ -104,14 +164,25 @@ async function loadBattery(forceRefresh) {
 }
 
 refreshDataBtn.addEventListener("click", () => loadBattery(true));
-window.addEventListener("DOMContentLoaded", async () => {
+async function initializeExpertData() {
+    expertInitialized = true;
     await loadBattery(false);
     if (consumptionSourceInput.value === "car") await loadCarConsumption();
+    await loadRouteDistance();
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+    if (isNormalMode()) {
+        await loadNormalData();
+        return;
+    }
+    await initializeExpertData();
 });
 
 let carConsumption = null;
 
 function getConsumption() {
+    if (isNormalMode()) return normalData.consumption;
     const settings = loadSkodaSettings();
     if (consumptionSourceInput.value === "history") return getHistoryConsumption(settings);
     if (consumptionSourceInput.value === "car" && carConsumption) return carConsumption;
@@ -146,33 +217,28 @@ function getHistoryConsumption(settings) {
     return estimate;
 }
 
-async function loadCarConsumption() {
-    consumptionSourceInput.disabled = true;
-    consumptionHint.className = "hint";
-    consumptionHint.textContent = t("consumption_using_cache");
-    try {
-        const result = await fetchVehicle({ cachedOnly: true });
+function calculateCarConsumption(result) {
         const vehicle = summarizeVehicle(result.data);
-        if (vehicle.stateOfCharge === null || !vehicle.electricRangeKm || vehicle.electricRangeKm <= 0) {
+        if (!Number.isFinite(vehicle.stateOfCharge) || vehicle.stateOfCharge <= 0 || vehicle.stateOfCharge > 100 || !Number.isFinite(vehicle.electricRangeKm) || vehicle.electricRangeKm <= 0) {
             throw new Error(t("consumption_missing_ev"));
         }
 
         const settings = loadSkodaSettings();
-        if (!settings.fuelTankLitres || settings.fuelTankLitres <= 0) {
+        if (!Number.isFinite(settings.fuelTankLitres) || settings.fuelTankLitres <= 0) {
             throw new Error(t("consumption_missing_tank"));
         }
         const evKwhPer100Km = settings.batteryKwh * (vehicle.stateOfCharge / 100) /
             vehicle.electricRangeKm * 100;
-        const fuelRangeAvailable = vehicle.fuelRangeKm !== null && vehicle.fuelRangeKm > 0;
-        const fuelLevelAvailable = vehicle.fuelLevelPercent !== null && vehicle.fuelLevelPercent >= 0;
+        const fuelRangeAvailable = Number.isFinite(vehicle.fuelRangeKm) && vehicle.fuelRangeKm > 0;
+        const fuelLevelAvailable = Number.isFinite(vehicle.fuelLevelPercent) && vehicle.fuelLevelPercent > 0 && vehicle.fuelLevelPercent <= 100;
         if (!fuelRangeAvailable || !fuelLevelAvailable) {
             throw new Error(t("consumption_missing_fuel"));
         }
         const fuelLitresPer100Km = settings.fuelTankLitres * (vehicle.fuelLevelPercent / 100) /
             vehicle.fuelRangeKm * 100;
 
-        document.getElementById("battery").value = Math.round(vehicle.stateOfCharge);
-        carConsumption = {
+        if (!Number.isFinite(evKwhPer100Km) || evKwhPer100Km <= 0) throw new Error(t("consumption_missing_ev"));
+        return {
             fuelLitresPer100Km,
             evKwhPer100Km,
             stateOfCharge: vehicle.stateOfCharge,
@@ -181,6 +247,18 @@ async function loadCarConsumption() {
             fuelRangeKm: vehicle.fuelRangeKm,
             source: "car"
         };
+}
+
+async function loadCarConsumption() {
+    consumptionSourceInput.disabled = true;
+    consumptionHint.className = "hint";
+    consumptionHint.textContent = t("consumption_using_cache");
+    try {
+        const result = await fetchVehicle({ cachedOnly: true });
+        carConsumption = calculateCarConsumption(result);
+        const vehicle = summarizeVehicle(result.data);
+        const { evKwhPer100Km, fuelLitresPer100Km } = carConsumption;
+        document.getElementById("battery").value = Math.round(vehicle.stateOfCharge);
         consumptionHint.textContent = t("consumption_summary", {
             soc: num(vehicle.stateOfCharge),
             evRange: num(vehicle.electricRangeKm),
@@ -215,13 +293,13 @@ consumptionSourceInput.addEventListener("change", async () => {
     }
 });
 
-async function fetchRouteDistance() {
+async function fetchRouteDistance(vehicleResult = null) {
     const { homeAddress } = loadSkodaSettings();
     if (!homeAddress) {
         throw new Error(t("home_address_missing"));
     }
 
-    const vehicleResult = await fetchVehicle();
+    vehicleResult = vehicleResult || await fetchVehicle();
     const parkingPosition = summarizeVehicle(vehicleResult.data).parkingPosition;
     if (!parkingPosition) {
         throw new Error(t("parking_position_missing"));
@@ -273,7 +351,6 @@ async function loadRouteDistance() {
 }
 
 routeDistanceBtn.addEventListener("click", loadRouteDistance);
-window.addEventListener("DOMContentLoaded", loadRouteDistance);
 
 function calculate({ fuelPrice, elecPrice, battery, distance, consumption }) {
     const settings = loadSkodaSettings();
@@ -370,6 +447,20 @@ function render(r) {
 
     resultBox.hidden = false;
     resultBox.className = `result ${mode}`;
+    if (isNormalMode()) {
+        resultBox.innerHTML = `
+            <p class="verdict">${verdict}</p>
+            <dl class="charger-metrics">
+                <div><dt>${t("calc_without_charge")}</dt><dd>${formatCurrency(r.noChargeFuelCost)}</dd></div>
+                <div><dt>${t("calc_with_charge")}</dt><dd>${formatCurrency(r.chargeScenarioCost)}</dd></div>
+                ${chargeIsBetter ? `<div><dt>${t("calc_charge_to")}</dt><dd>${Math.max(r.batteryPercent, r.requiredSoc)}%</dd></div>
+                <div><dt>${t("row_charge_needed")}</dt><dd>${num(r.gridKwh)} kWh</dd></div>` : ""}
+            </dl>
+            <p class="note">${t("calc_worth_under", { price: `<strong>${formatCurrency(r.breakEvenElecPrice)}/kWh</strong>` })}</p>
+            ${r.deficitKm > 0 && chargeIsBetter ? `<p class="note">${t("row_hybrid_with_charge")}: ${num(r.deficitKm)} km</p>` : ""}
+        `;
+        return;
+    }
     resultBox.innerHTML = `
         <p class="verdict">${verdict}</p>
         <dl class="charger-metrics">

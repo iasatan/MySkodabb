@@ -4,10 +4,14 @@ const withoutExternalPowerInput = document.getElementById("without-external-powe
 const startClimateButton = document.getElementById("start-climate");
 const stopClimateButton = document.getElementById("stop-climate");
 const climateStatus = document.getElementById("climate-status");
+const temperatureDownButton = document.getElementById("temperature-down");
+const temperatureUpButton = document.getElementById("temperature-up");
 
 function setControlsDisabled(disabled) {
     startClimateButton.disabled = disabled;
     stopClimateButton.disabled = disabled;
+    temperatureDownButton.disabled = disabled;
+    temperatureUpButton.disabled = disabled;
     targetTemperatureInput.disabled = disabled;
     withoutExternalPowerInput.disabled = disabled;
 }
@@ -35,7 +39,10 @@ async function runClimateAction(action) {
 
 climateForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    runClimateAction("start");
+    void runClimateAction("start");
 });
 
-stopClimateButton.addEventListener("click", () => runClimateAction("stop"));
+stopClimateButton.addEventListener("click", () => void runClimateAction("stop"));
+
+temperatureDownButton.addEventListener("click", () => targetTemperatureInput.stepDown());
+temperatureUpButton.addEventListener("click", () => targetTemperatureInput.stepUp());
