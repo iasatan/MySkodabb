@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Veszteség mérésből | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="charging.html" data-i18n="nav_charging">Töltés</a>
+        <a href="calculator.html" class="active" aria-current="page" data-i18n="nav_calculator">Kalkulátorok</a>
+        <a href="nearby-chargers.html" data-i18n="nav_chargers">Közeli töltők</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page loss-page">
+    <a class="back-link" href="loss.html" data-i18n="gross_back">&larr; Vissza</a>
+    <p class="eyebrow" data-i18n="loss_eyebrow">Veszteségkalkulátor</p>
+    <h1 data-i18n="helper_title">Veszteség mérésből</h1>
+    <p class="lead" data-i18n="helper_lead">Add meg ugyanannak az akkumulátornak a töltési idejét különböző áramerősségeknél (legalább két mérés), és kiszámoljuk, hány amper megy fixen töltési veszteségbe.</p>
+
+    <div class="loss-table-wrap">
+        <table class="loss-table">
+            <thead>
+                <tr>
+                    <th data-i18n="helper_hours">Töltési idő (óra)</th>
+                    <th data-i18n="loss_phases">Fázis</th>
+                    <th data-i18n="loss_current">Áramerősség (A)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="helper-body"></tbody>
+        </table>
+    </div>
+    <button type="button" id="helper-add" data-i18n="helper_add">Új mérés</button>
+    <p class="hint" id="helper-hint" aria-live="polite"></p>
+    <p class="hint" id="helper-result" aria-live="polite"></p>
+    <a class="calculator-choice" id="helper-apply" href="loss.html" hidden data-i18n="helper_apply">Használat a kalkulátorban</a>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="loss-core.js"></script>
+<script src="loss-helper.js"></script>
+</body>
+</html>

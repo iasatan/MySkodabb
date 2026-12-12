@@ -5,6 +5,10 @@ const lossHead = document.getElementById("loss-head");
 const lossBody = document.getElementById("loss-body");
 const lossSettings = loadSkodaSettings();
 const lossUnit = lossSettings.currency;
+const lossParams = new URLSearchParams(location.search);
+for (const id of ["loss", "phases", "current"]) {
+    if (lossParams.has(id) && Number(lossParams.get(id)) >= 0) lossInputs[id].value = lossParams.get(id);
+}
 document.getElementById("loss-price-label").textContent = t("loss_price", { unit: `${lossUnit}/kWh` });
 
 function lossNum(value, digits = 1) {
