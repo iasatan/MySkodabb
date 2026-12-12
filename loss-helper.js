@@ -35,7 +35,7 @@ function helperRender() {
     });
     const estimate = ChargingLoss.estimateLoss(measurements);
     if (!estimate) { helperHint.textContent = t("helper_need_two"); return; }
-    if (estimate.lossAmps < 0 || estimate.chargeAh <= 0) { helperHint.textContent = t("helper_negative"); return; }
+    if (estimate.lossAmps < 0 || estimate.chargeAh <= 0) { helperHint.textContent = t("helper_negative", { amps: helperNum(estimate.lossAmps, 2) }); return; }
     const rounded = Math.round(estimate.lossAmps * 10) / 10;
     helperResult.textContent = t("helper_result", { amps: helperNum(rounded), kwh: helperNum(estimate.energyKwh) });
     helperApply.href = `loss.html?loss=${rounded}`;
