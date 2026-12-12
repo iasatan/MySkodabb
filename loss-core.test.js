@@ -27,3 +27,9 @@ test("max current limits rows and rows include charge time", () => {
     assert.equal(Math.max(...rows.map(r => r.current)), 16);
     assert.ok(Math.abs(rows.find(r => r.selected).hours - 75 / (0.23 * 14)) < 1e-9);
 });
+
+test("estimates fixed loss current from a measured charge", () => {
+    const amps = ChargingLoss.estimateLossAmps({ hours: 8, phases: 1, current: 16, energyKwh: 25.76 });
+    assert.ok(Math.abs(amps - 2) < 1e-9);
+    assert.equal(ChargingLoss.estimateLossAmps({ hours: 0, phases: 1, current: 16, energyKwh: 10 }), null);
+});

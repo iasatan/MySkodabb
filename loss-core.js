@@ -29,7 +29,14 @@
         return rows.map(item => ({ ...item, relativeKwh: item.usable && base?.usable ? item.lossKwh - base.lossKwh : null }));
     }
 
-    const api = { calculate, row, STANDARD_CURRENTS, VOLTAGE };
+    // A hálózatról felvett és az akkumulátorba jutó energia különbsége adja a fix veszteségáramot (A, egy fázison).
+    function estimateLossAmps({ hours, phases, current, energyKwh }) {
+        const time = num(hours);
+        if (!(time > 0) || !(num(current) > 0) || !(num(energyKwh) > 0)) return null;
+        return (num(phases) || 1) * num(current) - num(energyKwh) * 1000 / (VOLTAGE * time);
+    }
+
+    const api = { estimateLossAmps, calculate, row, STANDARD_CURRENTS, VOLTAGE };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     else root.ChargingLoss = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
