@@ -1,4 +1,4 @@
-const lossIds = ["current", "loss", "phases", "price"];
+const lossIds = ["current", "max", "loss", "phases", "price"];
 const lossInputs = Object.fromEntries(lossIds.map(id => [id, document.getElementById(`loss-${id}`)]));
 const lossHint = document.getElementById("loss-hint");
 const lossHead = document.getElementById("loss-head");
@@ -25,9 +25,9 @@ function lossRender() {
     const values = Object.fromEntries(lossIds.map(id => [id, lossInputs[id].value === "" ? 0 : Number(lossInputs[id].value)]));
     if (Object.values(values).some(value => !(value >= 0))) { lossHint.textContent = t("error_invalid_inputs"); return; }
     const rows = ChargingLoss.calculate({ current: values.current, lossAmps: values.loss, phases: values.phases,
-        batteryKwh: lossSettings.batteryKwh, pricePerKwh: values.price });
+        batteryKwh: lossSettings.batteryKwh, pricePerKwh: values.price, maxCurrent: values.max });
     const head = document.createElement("tr");
-    head.append(lossCell("th", t("loss_col_current")), lossCell("th", t("loss_col_kwh")),
+    head.append(lossCell("th", t("loss_col_current")), lossCell("th", t("loss_col_time")), lossCell("th", t("loss_col_kwh")),
         lossCell("th", t("loss_col_cost", { unit: lossUnit })), lossCell("th", t("loss_col_relative")));
     lossHead.append(head);
     for (const row of rows) {
@@ -36,11 +36,11 @@ function lossRender() {
         tr.append(lossCell("td", `${lossNum(row.current, 1)} A`));
         if (!row.usable) {
             const cell = lossCell("td", t("loss_too_high"), "loss-na");
-            cell.colSpan = 3;
+            cell.colSpan = 4;
             tr.append(cell);
         } else {
             const sign = row.relativeKwh > 0 ? "+" : "";
-            tr.append(lossCell("td", `${lossNum(row.lossKwh, 2)} kWh`), lossCell("td", lossNum(row.lossCost, 0)),
+            tr.append(lossCell("td", `${lossNum(row.hours, 1)} h`), lossCell("td", `${lossNum(row.lossKwh, 2)} kWh`), lossCell("td", lossNum(row.lossCost, 0)),
                 lossCell("td", row.relativeKwh === null ? "–" : `${sign}${lossNum(row.relativeKwh, 2)} kWh`));
         }
         lossBody.append(tr);
