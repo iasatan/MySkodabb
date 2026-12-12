@@ -978,10 +978,10 @@ Object.assign(TRANSLATIONS.hu, {
     calc_home_loss_text: "Mennyi kWh a veszteség 0–100% töltésnél a különböző áramerősségeken.",
     loss_lead: "Számold ki, hány kWh a töltési veszteség 0–100% töltésnél a különböző áramerősségeken.",
     loss_current: "Áramerősség (A)", loss_loss: "Veszteség (A)", loss_phases: "Fázis", loss_price: "kWh ár ({unit})",
-    loss_col_current: "Áramerősség", loss_col_power: "Teljesítmény", loss_col_time: "Töltési idő (0–100%)",
-    loss_col_share: "Veszteség aránya", loss_col_cost: "Költség 0–100% ({unit})",
-    loss_too_high: "A veszteség nem lehet az áramerősséggel egyenlő vagy nagyobb.",
-    loss_note: "A veszteség állandó áramerősségként (A) jelentkezik, így alacsonyabb áramerősségen nagyobb a töltés teljes vesztesége. Számítás 230 V feszültséggel és a Beállításokban megadott akkumulátor-kapacitással történik.",
+    loss_col_current: "Áramerősség", loss_col_kwh: "Veszteség 0–100%", loss_col_cost: "Költség ({unit})",
+    loss_col_relative: "Eltérés a megadottól",
+    loss_too_high: "A veszteség nem lehet a töltőteljesítménynél nagyobb vagy azzal egyenlő.",
+    loss_note: "A veszteség fix, egy fázison mért áram (A); az áramerősség fázisonként értendő, így több fázison kisebb a veszteség. Számítás 230 V feszültséggel és a Beállításokban megadott akkumulátor-kapacitással történik.",
 });
 
 Object.assign(TRANSLATIONS.en, {
@@ -989,10 +989,10 @@ Object.assign(TRANSLATIONS.en, {
     calc_home_loss_text: "How many kWh are lost when charging 0–100% at different currents.",
     loss_lead: "Calculate how many kWh are lost when charging 0–100% at different currents.",
     loss_current: "Current (A)", loss_loss: "Loss (A)", loss_phases: "Phases", loss_price: "kWh price ({unit})",
-    loss_col_current: "Current", loss_col_power: "Power", loss_col_time: "Charge time (0–100%)",
-    loss_col_share: "Loss share", loss_col_cost: "Cost 0–100% ({unit})",
-    loss_too_high: "The loss must be lower than the current.",
-    loss_note: "The loss is a constant current (A), so lower currents lose more energy over a full charge. Calculated at 230 V with the battery capacity set in Settings.",
+    loss_col_current: "Current", loss_col_kwh: "Loss 0–100%", loss_col_cost: "Cost ({unit})",
+    loss_col_relative: "Vs. entered current",
+    loss_too_high: "The loss must be lower than the charging power.",
+    loss_note: "The loss is a fixed current (A) on one phase; the charging current is per phase, so more phases mean less loss. Calculated at 230 V with the battery capacity set in Settings.",
 });
 
 const CURRENCY_UNITS = {

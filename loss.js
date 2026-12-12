@@ -27,27 +27,29 @@ function lossRender() {
     const rows = ChargingLoss.calculate({ current: values.current, lossAmps: values.loss, phases: values.phases,
         batteryKwh: lossSettings.batteryKwh, pricePerKwh: values.price });
     const head = document.createElement("tr");
-    head.append(lossCell("th", t("loss_col_current")), lossCell("th", t("loss_col_power")), lossCell("th", t("loss_col_time")),
-        lossCell("th", t("loss_col_share")),
-        ...ChargingLoss.PERCENTS.map(percent => lossCell("th", `0–${percent}% (kWh)`)),
-        lossCell("th", t("loss_col_cost", { unit: lossUnit })));
+    head.append(lossCell("th", t("loss_col_current")), lossCell("th", t("loss_col_kwh")),
+        lossCell("th", t("loss_col_cost", { unit: lossUnit })), lossCell("th", t("loss_col_relative")));
     lossHead.append(head);
     for (const row of rows) {
         const tr = document.createElement("tr");
         if (row.selected) tr.className = "selected";
+        tr.append(lossCell("td", `${lossNum(row.current, 1)} A`));
         if (!row.usable) {
-            tr.append(lossCell("td", `${lossNum(row.current, 1)} A`), lossCell("td", t("loss_too_high"), "loss-na"));
-            tr.firstChild.nextSibling.colSpan = 7;
+            const cell = lossCell("td", t("loss_too_high"), "loss-na");
+            cell.colSpan = 3;
+            tr.append(cell);
         } else {
-            tr.append(lossCell("td", `${lossNum(row.current, 1)} A`), lossCell("td", `${lossNum(row.powerKw, 2)} kW`),
-                lossCell("td", `${lossNum(row.hours, 1)} h`), lossCell("td", `${lossNum(row.lossPercent, 1)}%`),
-                ...ChargingLoss.PERCENTS.map(percent => lossCell("td", lossNum(row.lossKwh[percent], 2))),
-                lossCell("td", lossNum(row.lossCost[100], 0)));
+            const sign = row.relativeKwh > 0 ? "+" : "";
+            tr.append(lossCell("td", `${lossNum(row.lossKwh, 2)} kWh`), lossCell("td", lossNum(row.lossCost, 0)),
+                lossCell("td", row.relativeKwh === null ? "–" : `${sign}${lossNum(row.relativeKwh, 2)} kWh`));
         }
         lossBody.append(tr);
     }
 }
 
 document.getElementById("loss-form").addEventListener("submit", event => event.preventDefault());
-for (const input of Object.values(lossInputs)) input.addEventListener("input", lossRender);
+for (const input of Object.values(lossInputs)) {
+    input.addEventListener("input", lossRender);
+    input.addEventListener("change", lossRender);
+}
 lossRender();

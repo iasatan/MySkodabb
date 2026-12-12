@@ -2,15 +2,22 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const ChargingLoss = require("./loss-core.js");
 
-test("loss energy over a full charge at constant loss current", () => {
-    const row = ChargingLoss.row({ current: 16, lossAmps: 1, phases: 1, batteryKwh: 75, pricePerKwh: 70 });
-    assert.ok(Math.abs(row.lossKwh[100] - 75 / 15) < 1e-9);
-    assert.ok(Math.abs(row.lossKwh[50] - 75 / 30) < 1e-9);
-    assert.ok(Math.abs(row.lossCost[100] - 70 * 5) < 1e-9);
+test("loss kWh over a full charge depends on phases", () => {
+    const one = ChargingLoss.row({ current: 16, lossAmps: 1, phases: 1, batteryKwh: 75, pricePerKwh: 70 });
+    const three = ChargingLoss.row({ current: 16, lossAmps: 1, phases: 3, batteryKwh: 75, pricePerKwh: 70 });
+    assert.ok(Math.abs(one.lossKwh - 75 / 15) < 1e-9);
+    assert.ok(Math.abs(three.lossKwh - 75 / 47) < 1e-9);
+    assert.ok(Math.abs(one.lossCost - 70 * 5) < 1e-9);
 });
 
-test("rows include the entered current and flag loss >= current", () => {
-    const rows = ChargingLoss.calculate({ current: 7, lossAmps: 6, phases: 3, batteryKwh: 75, pricePerKwh: 70 });
-    assert.equal(rows.find(r => r.selected).current, 7);
-    assert.equal(rows.find(r => r.current === 6).usable, false);
+test("relative column compares to the entered current", () => {
+    const rows = ChargingLoss.calculate({ current: 7, lossAmps: 1, phases: 1, batteryKwh: 75, pricePerKwh: 70 });
+    const selected = rows.find(r => r.selected);
+    assert.equal(selected.current, 7);
+    assert.equal(selected.relativeKwh, 0);
+    assert.ok(rows.find(r => r.current === 6).relativeKwh > 0);
+});
+
+test("loss at or above charging power is unusable", () => {
+    assert.equal(ChargingLoss.row({ current: 6, lossAmps: 6, phases: 1, batteryKwh: 75, pricePerKwh: 70 }).usable, false);
 });

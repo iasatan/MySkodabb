@@ -3,39 +3,33 @@
 
     const VOLTAGE = 230;
     const STANDARD_CURRENTS = [6, 8, 10, 13, 16, 20, 25, 32];
-    const PERCENTS = [25, 50, 75, 100];
 
     const num = value => {
         const number = Number(value);
         return Number.isFinite(number) && number >= 0 ? number : 0;
     };
 
-    // A veszteség állandó áramerősség (A), ezért a hasznos teljesítmény az (áram - veszteség) része.
+    // A veszteség fix, egy fázison mért áram (A); a töltés árama fázisonként értendő.
     function row({ current, lossAmps, phases, batteryKwh, pricePerKwh }) {
         const amps = num(current);
-        const loss = num(lossAmps);
-        const usefulAmps = amps - loss;
         const phaseCount = num(phases) || 1;
-        const base = { current: amps, usefulAmps, usable: usefulAmps > 0 };
-        if (!base.usable) return { ...base, powerKw: 0, hours: null, lossKwh: {}, lossCost: {} };
-        const usefulKw = VOLTAGE * phaseCount * usefulAmps / 1000;
-        const lossKw = VOLTAGE * phaseCount * loss / 1000;
-        const hours = num(batteryKwh) / usefulKw;
-        const lossKwh = {};
-        const lossCost = {};
-        for (const percent of PERCENTS) {
-            lossKwh[percent] = lossKw * hours * percent / 100;
-            lossCost[percent] = lossKwh[percent] * num(pricePerKwh);
-        }
-        return { ...base, powerKw: VOLTAGE * phaseCount * amps / 1000, hours, lossPercent: loss / amps * 100, lossKwh, lossCost };
+        const lossKw = VOLTAGE * num(lossAmps) / 1000;
+        const usefulKw = VOLTAGE * phaseCount * amps / 1000 - lossKw;
+        if (!(usefulKw > 0)) return { current: amps, usable: false };
+        const lossKwh = lossKw * num(batteryKwh) / usefulKw;
+        return { current: amps, usable: true, lossKwh, lossCost: lossKwh * num(pricePerKwh) };
     }
 
     function calculate({ current, lossAmps, phases, batteryKwh, pricePerKwh }) {
-        const currents = [...new Set([...STANDARD_CURRENTS, num(current)].filter(value => value > 0))].sort((a, b) => a - b);
-        return currents.map(value => ({ ...row({ current: value, lossAmps, phases, batteryKwh, pricePerKwh }), selected: value === num(current) }));
+        const selectedCurrent = num(current);
+        const currents = [...new Set([...STANDARD_CURRENTS, selectedCurrent].filter(value => value > 0))].sort((a, b) => a - b);
+        const rows = currents.map(value => ({ ...row({ current: value, lossAmps, phases, batteryKwh, pricePerKwh }), selected: value === selectedCurrent }));
+        const base = rows.find(item => item.selected);
+        // A relatív érték a megadott áramerősség veszteségéhez képest mutatja a különbséget.
+        return rows.map(item => ({ ...item, relativeKwh: item.usable && base?.usable ? item.lossKwh - base.lossKwh : null }));
     }
 
-    const api = { calculate, row, PERCENTS, STANDARD_CURRENTS, VOLTAGE };
+    const api = { calculate, row, STANDARD_CURRENTS, VOLTAGE };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     else root.ChargingLoss = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
