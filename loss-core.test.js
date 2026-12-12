@@ -21,3 +21,9 @@ test("relative column compares to the entered current", () => {
 test("loss at or above charging power is unusable", () => {
     assert.equal(ChargingLoss.row({ current: 6, lossAmps: 6, phases: 1, batteryKwh: 75, pricePerKwh: 70 }).usable, false);
 });
+
+test("max current limits rows and rows include charge time", () => {
+    const rows = ChargingLoss.calculate({ current: 16, lossAmps: 2, phases: 1, batteryKwh: 75, pricePerKwh: 70, maxCurrent: 16 });
+    assert.equal(Math.max(...rows.map(r => r.current)), 16);
+    assert.ok(Math.abs(rows.find(r => r.selected).hours - 75 / (0.23 * 14)) < 1e-9);
+});

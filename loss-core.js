@@ -17,12 +17,12 @@
         const usefulKw = VOLTAGE * phaseCount * amps / 1000 - lossKw;
         if (!(usefulKw > 0)) return { current: amps, usable: false };
         const lossKwh = lossKw * num(batteryKwh) / usefulKw;
-        return { current: amps, usable: true, lossKwh, lossCost: lossKwh * num(pricePerKwh) };
+        return { current: amps, usable: true, hours: num(batteryKwh) / usefulKw, lossKwh, lossCost: lossKwh * num(pricePerKwh) };
     }
 
-    function calculate({ current, lossAmps, phases, batteryKwh, pricePerKwh }) {
+    function calculate({ current, lossAmps, phases, batteryKwh, pricePerKwh, maxCurrent }) {
         const selectedCurrent = num(current);
-        const currents = [...new Set([...STANDARD_CURRENTS, selectedCurrent].filter(value => value > 0))].sort((a, b) => a - b);
+        const currents = [...new Set([...STANDARD_CURRENTS, selectedCurrent].filter(value => value > 0 && (!num(maxCurrent) || value <= num(maxCurrent))))].sort((a, b) => a - b);
         const rows = currents.map(value => ({ ...row({ current: value, lossAmps, phases, batteryKwh, pricePerKwh }), selected: value === selectedCurrent }));
         const base = rows.find(item => item.selected);
         // A relatív érték a megadott áramerősség veszteségéhez képest mutatja a különbséget.

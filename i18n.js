@@ -979,7 +979,7 @@ Object.assign(TRANSLATIONS.hu, {
     loss_lead: "Számold ki, hány kWh a töltési veszteség 0–100% töltésnél a különböző áramerősségeken.",
     loss_current: "Áramerősség (A)", loss_loss: "Veszteség (A)", loss_phases: "Fázis", loss_price: "kWh ár ({unit})",
     loss_col_current: "Áramerősség", loss_col_kwh: "Veszteség 0–100%", loss_col_cost: "Költség ({unit})",
-    loss_col_relative: "Eltérés a megadottól",
+    loss_col_relative: "Eltérés a megadottól", loss_col_time: "Töltési idő", loss_max: "Max. áramerősség (A)",
     loss_too_high: "A veszteség nem lehet a töltőteljesítménynél nagyobb vagy azzal egyenlő.",
     loss_note: "A veszteség fix, egy fázison mért áram (A); az áramerősség fázisonként értendő, így több fázison kisebb a veszteség. Számítás 230 V feszültséggel és a Beállításokban megadott akkumulátor-kapacitással történik.",
 });
@@ -990,7 +990,7 @@ Object.assign(TRANSLATIONS.en, {
     loss_lead: "Calculate how many kWh are lost when charging 0–100% at different currents.",
     loss_current: "Current (A)", loss_loss: "Loss (A)", loss_phases: "Phases", loss_price: "kWh price ({unit})",
     loss_col_current: "Current", loss_col_kwh: "Loss 0–100%", loss_col_cost: "Cost ({unit})",
-    loss_col_relative: "Vs. entered current",
+    loss_col_relative: "Vs. entered current", loss_col_time: "Charge time", loss_max: "Max. current (A)",
     loss_too_high: "The loss must be lower than the charging power.",
     loss_note: "The loss is a fixed current (A) on one phase; the charging current is per phase, so more phases mean less loss. Calculated at 230 V with the battery capacity set in Settings.",
 });
