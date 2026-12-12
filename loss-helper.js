@@ -1,9 +1,7 @@
-const helperEnergy = document.getElementById("helper-energy");
 const helperBody = document.getElementById("helper-body");
 const helperHint = document.getElementById("helper-hint");
 const helperResult = document.getElementById("helper-result");
 const helperApply = document.getElementById("helper-apply");
-helperEnergy.value = loadSkodaSettings().batteryKwh;
 
 function helperNum(value, digits = 1) {
     return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: digits }).format(value);
@@ -21,8 +19,6 @@ function helperAddRow(hours = "", phases = "1", current = "16") {
     remove.setAttribute("aria-label", t("helper_remove"));
     remove.addEventListener("click", () => { tr.remove(); helperRender(); });
     cell(field("number", hours, "0.1")); cell(select); cell(field("number", current, "1"));
-    const result = cell(document.createTextNode("–"));
-    result.className = "helper-row-loss";
     cell(remove);
     tr.addEventListener("input", helperRender);
     tr.addEventListener("change", helperRender);
@@ -33,28 +29,20 @@ function helperRender() {
     helperHint.textContent = "";
     helperResult.textContent = "";
     helperApply.hidden = true;
-    const energyKwh = Number(helperEnergy.value);
-    const amps = [];
-    let invalid = false;
-    for (const tr of helperBody.children) {
+    const measurements = [...helperBody.children].map(tr => {
         const [hours, phases, current] = [...tr.querySelectorAll("input, select")].map(el => Number(el.value));
-        const loss = ChargingLoss.estimateLossAmps({ hours, phases, current, energyKwh });
-        const cell = tr.querySelector(".helper-row-loss");
-        cell.textContent = loss === null ? "–" : `${helperNum(loss)} A`;
-        if (loss === null) invalid = true; else amps.push(loss);
-    }
-    if (invalid || !amps.length) { helperHint.textContent = t("error_invalid_inputs"); }
-    if (!amps.length) return;
-    const average = amps.reduce((sum, value) => sum + value, 0) / amps.length;
-    if (average < 0) { helperHint.textContent = t("helper_negative"); return; }
-    const rounded = Math.round(average * 10) / 10;
-    helperResult.textContent = t("helper_result", { amps: helperNum(rounded) });
+        return { hours, phases, current };
+    });
+    const estimate = ChargingLoss.estimateLoss(measurements);
+    if (!estimate) { helperHint.textContent = t("helper_need_two"); return; }
+    if (estimate.lossAmps < 0 || estimate.chargeAh <= 0) { helperHint.textContent = t("helper_negative"); return; }
+    const rounded = Math.round(estimate.lossAmps * 10) / 10;
+    helperResult.textContent = t("helper_result", { amps: helperNum(rounded), kwh: helperNum(estimate.energyKwh) });
     helperApply.href = `loss.html?loss=${rounded}`;
     helperApply.hidden = false;
 }
 
-document.getElementById("helper-form").addEventListener("submit", event => event.preventDefault());
-helperEnergy.addEventListener("input", helperRender);
 document.getElementById("helper-add").addEventListener("click", () => { helperAddRow(); helperRender(); });
-helperAddRow("8");
+helperAddRow("10", "1", "10");
+helperAddRow("23", "1", "5");
 helperRender();

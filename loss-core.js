@@ -29,14 +29,23 @@
         return rows.map(item => ({ ...item, relativeKwh: item.usable && base?.usable ? item.lossKwh - base.lossKwh : null }));
     }
 
-    // A hálózatról felvett és az akkumulátorba jutó energia különbsége adja a fix veszteségáramot (A, egy fázison).
-    function estimateLossAmps({ hours, phases, current, energyKwh }) {
-        const time = num(hours);
-        if (!(time > 0) || !(num(current) > 0) || !(num(energyKwh) > 0)) return null;
-        return (num(phases) || 1) * num(current) - num(energyKwh) * 1000 / (VOLTAGE * time);
+    // Minden mérésre T·(fázis·A − veszteség) = Q (az akkumulátorba jutó töltés), vagyis fázis·A·T = Q + veszteség·T.
+    // Legalább két, eltérő idejű mérésből a legkisebb négyzetek módszerével adódik a veszteségáram (A) és a Q (Ah).
+    function estimateLoss(measurements) {
+        const points = measurements
+            .map(item => ({ x: num(item.hours), y: (num(item.phases) || 1) * num(item.current) * num(item.hours) }))
+            .filter(point => point.x > 0 && point.y > 0);
+        if (points.length < 2) return null;
+        const meanX = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+        const meanY = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+        const spread = points.reduce((sum, p) => sum + (p.x - meanX) ** 2, 0);
+        if (!(spread > 0)) return null;
+        const lossAmps = points.reduce((sum, p) => sum + (p.x - meanX) * (p.y - meanY), 0) / spread;
+        const chargeAh = meanY - lossAmps * meanX;
+        return { lossAmps, chargeAh, energyKwh: chargeAh * VOLTAGE / 1000 };
     }
 
-    const api = { estimateLossAmps, calculate, row, STANDARD_CURRENTS, VOLTAGE };
+    const api = { estimateLoss, calculate, row, STANDARD_CURRENTS, VOLTAGE };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     else root.ChargingLoss = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
