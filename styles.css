@@ -1081,3 +1081,5 @@ form.panel .btn {
 .loss-table tr.selected td { font-weight: 700; background: rgba(128, 128, 128, .15); }
 .loss-table .loss-na { text-align: left; white-space: normal; }
 .loss-page select { width: 100%; }
+
+[hidden] { display: none !important; }
