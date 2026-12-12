@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Töltési veszteség | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html">
+        <span class="brand-mark">ŠKODA</span>
+        <span class="brand-sub">Utility</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav">
+        <a href="index.html" data-i18n="nav_home">Kezdőlap</a>
+        <a href="climate.html" data-i18n="nav_climate">Klíma</a>
+        <a href="charging.html" data-i18n="nav_charging">Töltés</a>
+        <a href="calculator.html" class="active" aria-current="page" data-i18n="nav_calculator">Kalkulátorok</a>
+        <a href="nearby-chargers.html" data-i18n="nav_chargers">Közeli töltők</a>
+        <a href="statistics.html" data-i18n="nav_statistics">Statisztikák</a>
+        <a href="settings.html" data-i18n="nav_settings">Beállítások</a>
+    </nav>
+</header>
+
+<main class="page loss-page">
+    <a class="back-link" href="calculator.html" data-i18n="gross_back">&larr; Vissza</a>
+    <p class="eyebrow" data-i18n="loss_eyebrow">Veszteségkalkulátor</p>
+    <h1 data-i18n="loss_title">Töltési veszteség</h1>
+    <p class="lead" data-i18n="loss_lead">Számold ki, hány kWh a töltési veszteség 0–100% töltésnél a különböző áramerősségeken.</p>
+
+    <form id="loss-form" class="gross-grid" novalidate>
+        <div class="field">
+            <label for="loss-current" data-i18n="loss_current">Áramerősség (A)</label>
+            <input type="number" id="loss-current" min="0" step="1" value="16" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="loss-loss" data-i18n="loss_loss">Veszteség (A)</label>
+            <input type="number" id="loss-loss" min="0" step="0.1" value="1" inputmode="decimal" />
+        </div>
+        <div class="field">
+            <label for="loss-phases" data-i18n="loss_phases">Fázis</label>
+            <select id="loss-phases">
+                <option value="1">1</option>
+                <option value="3">3</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="loss-price" id="loss-price-label" data-i18n="loss_price">kWh ár</label>
+            <input type="number" id="loss-price" min="0" step="0.01" value="70" inputmode="decimal" />
+        </div>
+    </form>
+    <p class="hint" id="loss-hint" aria-live="polite"></p>
+
+    <section class="loss-result" aria-live="polite">
+        <div class="loss-table-wrap">
+            <table class="loss-table">
+                <thead id="loss-head"></thead>
+                <tbody id="loss-body"></tbody>
+            </table>
+        </div>
+        <p class="hint" data-i18n="loss_note">A veszteség állandó áramerősségként (A) jelentkezik, így alacsonyabb áramerősségen nagyobb a töltés teljes vesztesége. Számítás 230 V feszültséggel és a Beállításokban megadott akkumulátor-kapacitással történik.</p>
+    </section>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
+</footer>
+
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="loss-core.js"></script>
+<script src="loss.js"></script>
+</body>
+</html>

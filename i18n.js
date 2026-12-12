@@ -973,6 +973,28 @@ Object.assign(TRANSLATIONS.en, {
     charging_mode_HOME_STORAGE_CHARGING: "Home storage charging"
 });
 
+Object.assign(TRANSLATIONS.hu, {
+    loss_title: "Töltési veszteség", loss_eyebrow: "Veszteségkalkulátor",
+    calc_home_loss_text: "Mennyi kWh a veszteség 0–100% töltésnél a különböző áramerősségeken.",
+    loss_lead: "Számold ki, hány kWh a töltési veszteség 0–100% töltésnél a különböző áramerősségeken.",
+    loss_current: "Áramerősség (A)", loss_loss: "Veszteség (A)", loss_phases: "Fázis", loss_price: "kWh ár ({unit})",
+    loss_col_current: "Áramerősség", loss_col_power: "Teljesítmény", loss_col_time: "Töltési idő (0–100%)",
+    loss_col_share: "Veszteség aránya", loss_col_cost: "Költség 0–100% ({unit})",
+    loss_too_high: "A veszteség nem lehet az áramerősséggel egyenlő vagy nagyobb.",
+    loss_note: "A veszteség állandó áramerősségként (A) jelentkezik, így alacsonyabb áramerősségen nagyobb a töltés teljes vesztesége. Számítás 230 V feszültséggel és a Beállításokban megadott akkumulátor-kapacitással történik.",
+});
+
+Object.assign(TRANSLATIONS.en, {
+    loss_title: "Charging loss", loss_eyebrow: "Loss calculator",
+    calc_home_loss_text: "How many kWh are lost when charging 0–100% at different currents.",
+    loss_lead: "Calculate how many kWh are lost when charging 0–100% at different currents.",
+    loss_current: "Current (A)", loss_loss: "Loss (A)", loss_phases: "Phases", loss_price: "kWh price ({unit})",
+    loss_col_current: "Current", loss_col_power: "Power", loss_col_time: "Charge time (0–100%)",
+    loss_col_share: "Loss share", loss_col_cost: "Cost 0–100% ({unit})",
+    loss_too_high: "The loss must be lower than the current.",
+    loss_note: "The loss is a constant current (A), so lower currents lose more energy over a full charge. Calculated at 230 V with the battery capacity set in Settings.",
+});
+
 const CURRENCY_UNITS = {
     HUF: { fuel: "Ft/l", elec: "Ft/kWh" },
     EUR: { fuel: "€/l", elec: "€/kWh" },
