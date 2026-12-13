@@ -12,7 +12,7 @@ if (primaryNav) {
         ["settings.html", "nav_settings"]
     ];
     const currentPage = location.pathname.split("/").pop() || "index.html";
-    const calculatorPages = new Set(["calculator.html", "charging-calculator.html", "relative.html", "gross.html", "loss.html", "loss-helper.html", "garage.html"]);
+    const calculatorPages = new Set(["calculator.html", "charging-calculator.html", "relative.html", "gross.html", "loss.html", "loss-helper.html", "garage.html", "trip.html"]);
     const settingsPages = new Set(["settings.html", "data.html", "storage.html", "changelog.html"]);
 
     primaryNav.replaceChildren(...navItems.map(([href, i18nKey]) => {
