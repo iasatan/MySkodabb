@@ -1009,6 +1009,56 @@ Object.assign(TRANSLATIONS.en, {
     loss_note: "The loss is a fixed current (A) on one phase; the charging current is per phase, so more phases mean less loss. Calculated at 230 V with the battery capacity set in Settings.",
 });
 
+Object.assign(TRANSLATIONS.hu, {
+    trip_title: "Úti költség",
+    trip_choice: "Célcím vagy távolság alapján: fogyasztás, költség és töltési igény a saját előzményeid szerint.",
+    trip_origin: "Indulás helye", trip_origin_hint: "Üresen hagyva az autó helyzete, ennek hiányában az otthoni cím.",
+    trip_destination: "Célcím", trip_distance: "Távolság (km)",
+    trip_distance_hint: "Kitöltött célcím esetén a távolságot az útvonalból számoljuk.",
+    trip_round: "Oda-vissza", trip_speed: "Átlagsebesség (km/h)", trip_speed_hint: "Célcímnél az útvonal becsült idejéből számoljuk; felülírható.",
+    trip_temperature: "Külső hőmérséklet (°C)", trip_temperature_hint: "Alapértéke a mostani hónap szokásos hőmérséklete.",
+    trip_battery: "Akkumulátor töltöttség indulásnál (%)",
+    trip_calculate: "Számítás", trip_calculating: "Útvonal keresése…",
+    trip_invalid: "Add meg a célcímet vagy a távolságot, és ellenőrizd a többi mezőt.",
+    trip_route_result: "Távolság az útvonalból: {distance} km, átlagsebesség: {speed} km/h.",
+    trip_origin_missing: "Az indulás helye nem állapítható meg. Add meg kézzel, vagy állíts be otthoni címet.",
+    trip_destination_not_found: "A célcím nem található.",
+    trip_consumption_history: "Fogyasztás az előzményekből ({ev} kWh/100 km, {fuel} l/100 km): {evCount} villanyos és {fuelCount} benzines hasonló út, sebesség és évszak szerint súlyozva.",
+    trip_consumption_settings: "Nincs elég előzmény; a Beállítások fogyasztása ({ev} kWh/100 km, {fuel} l/100 km).",
+    trip_result: "Eredmény", trip_total_distance: "Teljes távolság",
+    trip_scenario_now: "Töltés nélkül indulva", trip_scenario_full: "Teli akkuval indulva",
+    trip_electric_km: "Elektromosan", trip_fuel_km: "Benzinnel", trip_fuel_cost: "Üzemanyag",
+    trip_charge_cost: "Töltés", trip_total_cost: "Összesen", trip_cost_per_km: "Költség/km",
+    trip_arrival: "Várható töltöttség érkezéskor", trip_all_fuel: "Csak benzinnel", trip_all_electric: "Csak árammal (hálózatról)",
+    trip_all_electric_over: "meghaladja az akku kapacitását",
+    trip_note: "A töltési költség 90%-os hatásfokkal számol. A számítás a mentett utak sebességéből és hónapjából becsül, a valós fogyasztás eltérhet."
+});
+
+Object.assign(TRANSLATIONS.en, {
+    trip_title: "Trip cost",
+    trip_choice: "Estimate consumption, cost and charging need from a destination address or a distance, using your own history.",
+    trip_origin: "Starting point", trip_origin_hint: "If empty, the car's position is used, otherwise the home address.",
+    trip_destination: "Destination address", trip_distance: "Distance (km)",
+    trip_distance_hint: "If a destination address is entered, the distance is taken from the route.",
+    trip_round: "Round trip", trip_speed: "Average speed (km/h)", trip_speed_hint: "For a destination it comes from the route's estimated time; you can override it.",
+    trip_temperature: "Outside temperature (°C)", trip_temperature_hint: "Defaults to the usual temperature of the current month.",
+    trip_battery: "Battery level at departure (%)",
+    trip_calculate: "Calculate", trip_calculating: "Finding the route…",
+    trip_invalid: "Enter a destination address or a distance, and check the other fields.",
+    trip_route_result: "Route distance: {distance} km, average speed: {speed} km/h.",
+    trip_origin_missing: "The starting point is unknown. Enter it manually or set a home address.",
+    trip_destination_not_found: "The destination address was not found.",
+    trip_consumption_history: "Consumption from history ({ev} kWh/100 km, {fuel} l/100 km): {evCount} electric and {fuelCount} petrol similar trips, weighted by speed and season.",
+    trip_consumption_settings: "Not enough history; using the consumption from Settings ({ev} kWh/100 km, {fuel} l/100 km).",
+    trip_result: "Result", trip_total_distance: "Total distance",
+    trip_scenario_now: "Starting without charging", trip_scenario_full: "Starting with a full battery",
+    trip_electric_km: "On electricity", trip_fuel_km: "On petrol", trip_fuel_cost: "Fuel",
+    trip_charge_cost: "Charging", trip_total_cost: "Total", trip_cost_per_km: "Cost per km",
+    trip_arrival: "Expected battery level on arrival", trip_all_fuel: "Petrol only", trip_all_electric: "Electricity only (from the grid)",
+    trip_all_electric_over: "exceeds the battery capacity",
+    trip_note: "Charging cost assumes 90% efficiency. The estimate uses the speed and month of saved trips; real consumption may differ."
+});
+
 const CURRENCY_UNITS = {
     HUF: { fuel: "Ft/l", elec: "Ft/kWh" },
     EUR: { fuel: "€/l", elec: "€/kWh" },

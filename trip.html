@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="MySkodabb" />
+<meta name="theme-color" content="#0e3a2f" />
+<title>Úti költség | Škoda Utility</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">ŠKODA</span><span class="brand-sub">Utility</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-i18n="nav_menu">Menü</button>
+    <nav id="primary-nav"></nav>
+</header>
+<main class="page gross-page trip-page">
+    <a class="back-link" href="calculator.html" data-i18n="gross_back">&larr; Vissza</a>
+    <h1 data-i18n="trip_title">Úti költség</h1>
+    <form id="trip-form" class="gross-grid" novalidate>
+        <div class="field">
+            <label for="trip-origin" data-i18n="trip_origin">Indulás helye</label>
+            <input id="trip-origin" type="text" autocomplete="street-address" aria-describedby="trip-origin-hint" />
+            <p class="hint" id="trip-origin-hint" data-i18n="trip_origin_hint"></p>
+        </div>
+        <div class="field">
+            <label for="trip-destination" data-i18n="trip_destination">Célcím</label>
+            <input id="trip-destination" type="text" autocomplete="off" />
+        </div>
+        <div class="field">
+            <label for="trip-distance" data-i18n="trip_distance">Távolság (km)</label>
+            <input id="trip-distance" type="number" min="0" step="any" inputmode="decimal" aria-describedby="trip-distance-hint" />
+            <p class="hint" id="trip-distance-hint" data-i18n="trip_distance_hint"></p>
+        </div>
+        <div class="field">
+            <label><input id="trip-round" type="checkbox" /> <span data-i18n="trip_round">Oda-vissza</span></label>
+        </div>
+        <div class="field">
+            <label for="trip-speed" data-i18n="trip_speed">Átlagsebesség (km/h)</label>
+            <input id="trip-speed" type="number" min="1" step="any" inputmode="decimal" value="70" aria-describedby="trip-speed-hint" />
+            <p class="hint" id="trip-speed-hint" data-i18n="trip_speed_hint"></p>
+        </div>
+        <div class="field">
+            <label for="trip-temperature" data-i18n="trip_temperature">Külső hőmérséklet (°C)</label>
+            <input id="trip-temperature" type="number" step="any" inputmode="decimal" aria-describedby="trip-temperature-hint" />
+            <p class="hint" id="trip-temperature-hint" data-i18n="trip_temperature_hint"></p>
+        </div>
+        <div class="field">
+            <label for="trip-battery" data-i18n="trip_battery">Akkumulátor töltöttség indulásnál (%)</label>
+            <input id="trip-battery" type="number" min="0" max="100" step="1" inputmode="decimal" value="100" />
+        </div>
+        <div class="field">
+            <label for="trip-fuel-price" id="trip-fuel-price-label">Üzemanyag ár</label>
+            <input id="trip-fuel-price" type="number" min="0" step="any" inputmode="decimal" value="710" />
+        </div>
+        <div class="field">
+            <label for="trip-elec-price" id="trip-elec-price-label">Áram ár</label>
+            <input id="trip-elec-price" type="number" min="0" step="any" inputmode="decimal" value="40" />
+        </div>
+        <button class="btn gross-submit" type="submit" data-i18n="trip_calculate">Számítás</button>
+    </form>
+    <section class="gross-result" aria-live="polite">
+        <h2 data-i18n="trip_result">Eredmény</h2>
+        <p id="trip-status" class="hint"></p>
+        <p id="trip-consumption" class="hint"></p>
+        <div id="trip-results"></div>
+        <p class="hint" data-i18n="trip_note"></p>
+    </section>
+</main>
+<footer class="footer"><p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p></footer>
+<script src="skodaApi.js"></script>
+<script src="i18n.js"></script>
+<script src="header.js"></script>
+<script src="statistics-core.js"></script>
+<script src="trip-core.js"></script>
+<script src="trip.js"></script>
+</body>
+</html>
