@@ -2,6 +2,7 @@
     "use strict";
 
     const CHARGING_EFFICIENCY = 0.9;
+    const PRECONDITION_KWH_PER_DEGREE = 0.05;
     // Tipikus havi középhőmérséklet (°C), január–december. A mentett utaknál csak a dátum ismert.
     const MONTH_TEMPERATURE = [0, 2, 7, 12, 17, 21, 23, 23, 18, 12, 6, 1];
     const SAMPLE_LIMIT = 15;
@@ -48,9 +49,13 @@
         return { electricKm, fuelKm, fuelLitres, fuelCost: fuelLitres * prices.fuelPrice, electricKwh: electricKm * evKwhPerKm };
     }
 
-    function planTrip({ distance, roundTrip, battery, batteryKwh, consumption, elecPrice, fuelPrice }) {
+    function planTrip({ distance, roundTrip, battery, batteryKwh, consumption, elecPrice, fuelPrice, preconditioning = null }) {
         const values = [distance, battery, batteryKwh, elecPrice, fuelPrice];
         if (!values.every(value => Number.isFinite(value) && value >= 0) || battery > 100 || batteryKwh <= 0) throw new Error("input");
+        if (preconditioning && ![preconditioning.outside, preconditioning.target].every(Number.isFinite)) throw new Error("input");
+        const preconditionKwh = preconditioning
+            ? Math.abs(preconditioning.target - preconditioning.outside) * PRECONDITION_KWH_PER_DEGREE : 0;
+        const preconditionCost = preconditionKwh * elecPrice;
         const totalDistance = roundTrip ? distance * 2 : distance;
         const prices = { elecPrice, fuelPrice };
         const stored = batteryKwh * battery / 100;
@@ -60,12 +65,13 @@
         const chargeCost = chargeKwh / CHARGING_EFFICIENCY * elecPrice;
         const evKwhPerKm = consumption.evKwhPer100Km / 100;
         const allElectricKwh = totalDistance * evKwhPerKm;
-        const allElectricCost = allElectricKwh / CHARGING_EFFICIENCY * elecPrice;
-        const allFuelCost = totalDistance * consumption.fuelLitresPer100Km / 100 * fuelPrice;
+        const allElectricCost = allElectricKwh / CHARGING_EFFICIENCY * elecPrice + preconditionCost;
+        const allFuelCost = totalDistance * consumption.fuelLitresPer100Km / 100 * fuelPrice + preconditionCost;
         return {
             totalDistance,
-            withoutCharging: { ...current, chargeKwh: 0, energyCost: 0, totalCost: current.fuelCost },
-            withCharging: { ...charged, chargeKwh, energyCost: chargeCost, totalCost: chargeCost + charged.fuelCost },
+            preconditioning: { kwh: preconditionKwh, cost: preconditionCost },
+            withoutCharging: { ...current, chargeKwh: 0, energyCost: 0, totalCost: current.fuelCost + preconditionCost },
+            withCharging: { ...charged, chargeKwh, energyCost: chargeCost, totalCost: chargeCost + charged.fuelCost + preconditionCost },
             allElectric: { kwh: allElectricKwh, cost: allElectricCost, exceedsBattery: allElectricKwh > batteryKwh },
             allFuelCost,
             arrivalBattery: Math.max(0, (stored - current.electricKwh) / batteryKwh * 100)

@@ -1,10 +1,14 @@
 const tripSettings = loadSkodaSettings();
-const tripEl = Object.fromEntries(["origin", "destination", "distance", "round", "speed", "temperature", "battery", "fuel-price", "elec-price"]
+const tripEl = Object.fromEntries(["origin", "destination", "distance", "round", "speed", "temperature", "precondition", "target-temperature", "battery", "fuel-price", "elec-price"]
     .map(name => [name, document.getElementById(`trip-${name}`)]));
 const tripForm = document.getElementById("trip-form");
 const tripStatus = document.getElementById("trip-status");
 const tripConsumptionHint = document.getElementById("trip-consumption");
 const tripResults = document.getElementById("trip-results");
+let tripSpeedEdited = false;
+let tripCachedRoute = null;
+let tripCalculated = false;
+let tripCalculationId = 0;
 
 document.getElementById("trip-fuel-price-label").textContent = t("label_fuelPrice", { unit: getCurrencyUnit("fuel") });
 document.getElementById("trip-elec-price-label").textContent = t("label_elecPrice", { unit: getCurrencyUnit("elec") });
@@ -98,11 +102,13 @@ function tripScenario(titleKey, scenario, totalDistance) {
     return section;
 }
 
-function tripRender(plan) {
+function tripRender(plan, speed) {
     const summary = document.createElement("dl");
     summary.className = "charger-metrics";
     summary.append(
         tripRow(t("trip_total_distance"), `${tripNumber(plan.totalDistance)} km`),
+        tripRow(t("trip_duration"), `${tripNumber(plan.totalDistance / speed * 60)} min`),
+        tripRow(t("trip_precondition_cost"), `${tripMoney(plan.preconditioning.cost)} (${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }).format(plan.preconditioning.kwh)} kWh)`),
         tripRow(t("trip_arrival"), `${tripNumber(plan.arrivalBattery)}%`),
         tripRow(t("trip_all_fuel"), tripMoney(plan.allFuelCost)),
         tripRow(t("trip_all_electric"), tripMoney(plan.allElectric.cost) + (plan.allElectric.exceedsBattery ? ` (${t("trip_all_electric_over")})` : ""))
@@ -112,36 +118,49 @@ function tripRender(plan) {
         tripScenario("trip_scenario_full", plan.withCharging, plan.totalDistance));
 }
 
-async function tripCalculate() {
+async function tripCalculate(reuseRoute = false) {
+    const calculationId = ++tripCalculationId;
     tripResults.replaceChildren();
+    tripCalculated = false;
     tripConsumptionHint.textContent = "";
     tripStatus.className = "hint";
     const destination = tripEl.destination.value.trim();
     let distance = Number(tripEl.distance.value);
     try {
         if (destination) {
-            tripStatus.textContent = t("trip_calculating");
-            const route = await tripRoute();
+            const routeKey = JSON.stringify([tripEl.origin.value.trim(), destination]);
+            let route = reuseRoute && tripCachedRoute?.key === routeKey ? tripCachedRoute.route : null;
+            if (!route) {
+                tripStatus.textContent = t("trip_calculating");
+                route = await tripRoute();
+                if (calculationId !== tripCalculationId) return;
+                tripCachedRoute = { key: routeKey, route };
+            }
             distance = Math.round(route.distance * 10) / 10;
             tripEl.distance.value = distance;
-            if (Number.isFinite(route.speed) && route.speed > 0) tripEl.speed.value = Math.round(route.speed);
+            if (!tripSpeedEdited && Number.isFinite(route.speed) && route.speed > 0) tripEl.speed.value = Math.round(route.speed);
             tripStatus.textContent = t("trip_route_result", { distance: tripNumber(distance), speed: tripNumber(Number(tripEl.speed.value)) });
         } else tripStatus.textContent = "";
         if (tripEl.distance.value === "" || !(distance >= 0)) throw new Error(t("trip_invalid"));
         const speed = Number(tripEl.speed.value);
         const temperature = Number(tripEl.temperature.value);
-        if (tripEl.temperature.value === "" || tripEl.battery.value === "" || !(speed > 0)) throw new Error(t("trip_invalid"));
+        if (tripEl.temperature.value === "" || tripEl.battery.value === "" || !(speed > 0) ||
+            (tripEl.precondition.checked && tripEl["target-temperature"].value === "")) throw new Error(t("trip_invalid"));
         const consumption = TripPlanner.estimateTripConsumption(tripHistory(), { speed, temperature }, tripSettings);
         const plan = TripPlanner.planTrip({
             distance, roundTrip: tripEl.round.checked, battery: Number(tripEl.battery.value), batteryKwh: tripSettings.batteryKwh,
-            consumption, elecPrice: Number(tripEl["elec-price"].value), fuelPrice: Number(tripEl["fuel-price"].value)
+            consumption, elecPrice: Number(tripEl["elec-price"].value), fuelPrice: Number(tripEl["fuel-price"].value),
+            preconditioning: tripEl.precondition.checked
+                ? { outside: temperature, target: Number(tripEl["target-temperature"].value) } : null
         });
         const rates = { ev: tripNumber(consumption.evKwhPer100Km), fuel: tripNumber(consumption.fuelLitresPer100Km) };
         tripConsumptionHint.textContent = consumption.source === "history"
             ? t("trip_consumption_history", { ...rates, evCount: consumption.electric?.count ?? 0, fuelCount: consumption.fuel?.count ?? 0 })
             : t("trip_consumption_settings", rates);
-        tripRender(plan);
+        tripRender(plan, speed);
+        tripCalculated = true;
     } catch (error) {
+        if (calculationId !== tripCalculationId) return;
         tripStatus.className = "hint error";
         tripStatus.textContent = error.message === "input" ? t("trip_invalid") : error.message;
     }
@@ -151,6 +170,26 @@ tripForm.addEventListener("submit", event => {
     event.preventDefault();
     tripCalculate();
 });
+
+tripEl.speed.addEventListener("input", () => {
+    tripSpeedEdited = true;
+    if (!tripCalculated) return;
+    if (Number(tripEl.speed.value) > 0) void tripCalculate(true);
+    else {
+        tripResults.replaceChildren();
+        tripConsumptionHint.textContent = "";
+        tripStatus.className = "hint error";
+        tripStatus.textContent = t("trip_invalid");
+    }
+});
+for (const field of [tripEl.origin, tripEl.destination]) {
+    field.addEventListener("input", () => {
+        tripSpeedEdited = false;
+        tripCachedRoute = null;
+        tripCalculated = false;
+        tripCalculationId++;
+    });
+}
 
 (async () => {
     if (isDemoMode(tripSettings)) return;
