@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { estimateConsumption } = require("./consumption-history.js");
+const { estimateConsumption } = require("../js/consumption-history.js");
 const settings = { evKwhPer100Km: 18, fuelLitresPer100Km: 6 };
 
 test("estimates electric and fuel consumption from separate operating modes", () => {

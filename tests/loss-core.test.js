@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const ChargingLoss = require("./loss-core.js");
+const ChargingLoss = require("../js/loss-core.js");
 
 test("loss kWh over a full charge depends on phases", () => {
     const one = ChargingLoss.row({ current: 16, lossAmps: 1, phases: 1, batteryKwh: 75, pricePerKwh: 70 });

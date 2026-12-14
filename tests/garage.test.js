@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const Garage = require("./garage-core.js");
-const Nearby = require("./nearby-chargers-core.js");
+const Garage = require("../js/garage-core.js");
+const Nearby = require("../js/nearby-chargers-core.js");
 
 test("monthly average uses the distance of each recorded month", () => {
     assert.equal(Garage.monthlyAverage([{ distance: 500 }, { distance: 1500 }]), 1000);

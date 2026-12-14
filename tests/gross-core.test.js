@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const gross = require("./gross-core.js");
+const gross = require("../js/gross-core.js");
 
 test("gross price includes start fee and parking after the free hours", () => {
     const result = gross.calculate({ pricePerKwh: 100, hours: 2, startFee: 200, parkingPerHour: 300, freeParkingHours: 1, carKw: 50, chargerKw: 25 });

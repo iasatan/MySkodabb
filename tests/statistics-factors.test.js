@@ -2,8 +2,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const Papa = require("./vendor/papaparse.min.js");
-const { readTrips, consumptionByFactor } = require("./statistics-core.js");
+const Papa = require("../vendor/papaparse.min.js");
+const { readTrips, consumptionByFactor } = require("../js/statistics-core.js");
 
 function trip(values = {}) {
     return { date: new Date(2026, 9, 1, 10), day: "2026-10-01", distance: 10, minutes: 20,
@@ -53,9 +53,10 @@ test("missing consumption and zero distance do not fabricate factor averages", (
 });
 
 test("all factor breakdowns preserve the sample trip count and total distance", () => {
-    const file = fs.readdirSync(__dirname).find(name => /^tripStatistics_.*\.csv$/.test(name));
+    const root = path.join(__dirname, "..");
+    const file = fs.readdirSync(root).find(name => /^tripStatistics_.*\.csv$/.test(name));
     if (!file) return;
-    const { trips } = readTrips(fs.readFileSync(path.join(__dirname, file), "utf8"), Papa);
+    const { trips } = readTrips(fs.readFileSync(path.join(root, file), "utf8"), Papa);
     for (const factor of ["distance", "speed", "duration", "time"]) {
         const groups = consumptionByFactor(trips, factor);
         assert.equal(groups.reduce((total, group) => total + group.count, 0), 331);

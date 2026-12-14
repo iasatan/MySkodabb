@@ -26,5 +26,5 @@
     window.saveTheme = saveTheme;
     applyTheme(loadTheme());
     // Szinkron betöltés, hogy a téma villogás nélkül, az oldal többi CSS-e után érvényesüljön.
-    document.write('<link rel="stylesheet" href="themes.css" />');
+    document.write('<link rel="stylesheet" href="css/themes.css" />');
 })();

@@ -2,8 +2,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const Papa = require("./vendor/papaparse.min.js");
-const { readTrips, createDemoTrips, summarize, monthly, consumptionByFactor, serializeTrips, deserializeTrips } = require("./statistics-core.js");
+const Papa = require("../vendor/papaparse.min.js");
+const { readTrips, createDemoTrips, summarize, monthly, consumptionByFactor, serializeTrips, deserializeTrips } = require("../js/statistics-core.js");
 
 const headers = ["End of trip", "Mileage in km", "Travel time in minutes", "Average electric consumption in kWh/100km", "Average fuel consumption in l/100km", "Total cost", "Total cost currency"];
 const csv = rows => Papa.unparse({ fields: headers, data: rows });
@@ -102,9 +102,10 @@ test("months sort chronologically and empty summaries avoid invalid averages", (
 });
 
 test("sample export imports completely with known totals", () => {
-    const file = fs.readdirSync(__dirname).find(name => /^tripStatistics_.*\.csv$/.test(name));
+    const root = path.join(__dirname, "..");
+    const file = fs.readdirSync(root).find(name => /^tripStatistics_.*\.csv$/.test(name));
     if (!file) return;
-    const result = readTrips(fs.readFileSync(path.join(__dirname, file), "utf8"), Papa);
+    const result = readTrips(fs.readFileSync(path.join(root, file), "utf8"), Papa);
     const summary = summarize(result.trips);
     assert.equal(result.skipped, 0);
     assert.equal(summary.count, 331);

@@ -23,7 +23,7 @@ function app(settings = {}, random = Math.random) {
         }
     });
     for (const file of ["skodaApi.js", "i18n.js"]) {
-        vm.runInContext(fs.readFileSync(require.resolve(`./${file}`), "utf8"), context);
+        vm.runInContext(fs.readFileSync(require.resolve(`../js/${file}`), "utf8"), context);
     }
     return { context, storage, requests, deletedDatabases };
 }

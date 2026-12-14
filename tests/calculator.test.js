@@ -48,7 +48,7 @@ function setup({ vehicle = {}, routeFails = false } = {}) {
         currencySymbol: () => "Ft",
         getCurrencyUnit: () => "Ft"
     });
-    vm.runInContext(fs.readFileSync(require.resolve("./calculator.js"), "utf8"), context);
+    vm.runInContext(fs.readFileSync(require.resolve("../js/calculator.js"), "utf8"), context);
     return { element, calls, run: (code) => vm.runInContext(code, context) };
 }
 

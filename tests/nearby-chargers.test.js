@@ -2,8 +2,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const chargers = require("./nearby-chargers-core.js");
-const grossPrice = require("./gross-core.js");
+const path = require("node:path");
+const chargers = require("../js/nearby-chargers-core.js");
+const grossPrice = require("../js/gross-core.js");
 
 const car = { latitude: 47.5, longitude: 19 };
 const home = { latitude: 47.5, longitude: 19.5 };
@@ -176,7 +177,7 @@ function downloadPage(fetch) {
         SKODA_WORKER_BASE_URL: "https://proxy.test", getLocale: () => "en", t: key => key, Option: class {},
         loadSkodaSettings: () => ({ currency: "HUF", chargerTypes: [], chargerCounties: [] })
     });
-    vm.runInContext(fs.readFileSync(require.resolve("./nearby-chargers.js"), "utf8"), context);
+    vm.runInContext(fs.readFileSync(require.resolve("../js/nearby-chargers.js"), "utf8"), context);
     return { context, storage, database, indexedDB };
 }
 
@@ -500,8 +501,9 @@ test("failed live download never calls the CORS-blocked upstream or saves archiv
 });
 
 test("the saved HAR is a valid catalogue and does not invent energy tariffs", () => {
-    const filename = fs.readdirSync(__dirname).find(name => name.endsWith(".har"));
-    const har = JSON.parse(fs.readFileSync(require("node:path").join(__dirname, filename), "utf8"));
+    const root = path.join(__dirname, "..");
+    const filename = fs.readdirSync(root).find(name => name.endsWith(".har"));
+    const har = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
     const entry = har.log.entries.find(item => item.request.url === chargers.CATALOG_URL);
     const response = entry.response.content;
     const text = response.encoding === "base64" ? Buffer.from(response.text, "base64").toString("utf8") : response.text;
@@ -604,7 +606,7 @@ test("closed and broken chargers are excluded; unknown availability and free tar
 });
 
 test("worker proxies only the two fixed public catalogue routes, without API keys or forwarded query parameters", async () => {
-    const source = fs.readFileSync(require.resolve("./proxy/worker.js"), "utf8");
+    const source = fs.readFileSync(require.resolve("../proxy/worker.js"), "utf8");
     const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
     const originalFetch = globalThis.fetch;
     const requests = [];

@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { estimateTripConsumption, planTrip } = require("./trip-core.js");
+const { estimateTripConsumption, planTrip } = require("../js/trip-core.js");
 const settings = { evKwhPer100Km: 18, fuelLitresPer100Km: 6 };
 
 test("estimate prefers trips with similar speed and season", () => {

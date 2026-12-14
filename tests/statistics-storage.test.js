@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const Papa = require("./vendor/papaparse.min.js");
-const { readTrips, mergeTrips, summarize, consumptionByFactor, serializeTrips, deserializeTrips } = require("./statistics-core.js");
+const Papa = require("../vendor/papaparse.min.js");
+const { readTrips, mergeTrips, summarize, consumptionByFactor, serializeTrips, deserializeTrips } = require("../js/statistics-core.js");
 
 function dataset() {
     return readTrips(Papa.unparse({

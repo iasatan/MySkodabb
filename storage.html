@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-title" content="MySkodabb" />
 <meta name="theme-color" content="#0e3a2f" />
 <title>LocalStorage | Škoda Utility</title>
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="css/styles.css" />
 <style>
 .storage-item{border:1px solid #3a3f44;border-radius:8px;padding:.75rem;margin-bottom:.75rem}
 .storage-item summary{cursor:pointer;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
@@ -16,7 +16,7 @@
 .storage-item .meta{opacity:.7;font-size:.85rem}
 .storage-item textarea{width:100%;min-height:14rem;height:60vh;box-sizing:border-box;font:13px/1.4 monospace;white-space:pre;overflow:auto;resize:vertical;margin:.5rem 0}
 </style>
-<script src="theme.js"></script>
+<script src="js/theme.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -56,9 +56,9 @@
     <p data-i18n="footer_disclaimer">Nem hivatalos, rajongói segédoldal. Škoda Auto a.s. védjegyei a jogtulajdonosé.</p>
 </footer>
 
-<script src="skodaApi.js"></script>
-<script src="i18n.js"></script>
-<script src="header.js"></script>
-<script src="storage.js"></script>
+<script src="js/skodaApi.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/header.js"></script>
+<script src="js/storage.js"></script>
 </body>
 </html>
