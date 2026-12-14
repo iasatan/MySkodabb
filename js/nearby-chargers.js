@@ -211,7 +211,7 @@ function renderChargerChanges(previous, current, comparable) {
         types.push(["chargers_changes_unavailable", changes.unavailable, name]);
         if (previous.currency === current.currency) types.push(["chargers_changes_prices", changes.prices, pricesDescribe]);
     }
-    const counties = [...new Set(types.flatMap(([, items]) => items.map(countyOf)))]
+    const counties = [...new Set([...changes.added, ...changes.removed, ...changes.unavailable, ...changes.prices].map(countyOf))]
         .sort((first, second) => (first === "") - (second === "") || first.localeCompare(second, getLocale()));
     for (const county of counties) {
         const group = document.createElement("section");
