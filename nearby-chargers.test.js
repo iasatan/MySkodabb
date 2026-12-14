@@ -618,7 +618,7 @@ test("worker proxies only the two fixed public catalogue routes, without API key
             assert.equal(response.status, 200);
             assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
             assert.equal(requests.at(-1).url, `https://olcsontoltok.hu/api/chargers/map-catalog${suffix}`);
-            assert.deepEqual(requests.at(-1).options.headers, { Accept: "application/json" });
+            assert.deepEqual(requests.at(-1).options.headers, { Accept: "application/json", "User-Agent": "MySkodaBB/1.0" });
             assert.equal(requests.at(-1).options.redirect, "manual");
         }
         const preflight = await worker.fetch(new Request("https://proxy.test/chargers/map-catalog", {

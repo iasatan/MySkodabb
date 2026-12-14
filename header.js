@@ -32,7 +32,6 @@ if (primaryNav) {
         return link;
     }));
 }
-
 if (isDemoMode()) {
     const notice = document.createElement("p");
     notice.className = "hint demo-notice";
@@ -57,13 +56,3 @@ if (navToggle && primaryNav) {
         }
     });
 }
-
-(() => {
-    const topbar = document.querySelector(".topbar");
-    if (!topbar) return;
-    const testMatch = location.pathname.match(/^(.*?\/)test(\/|$)/);
-    const isBeta = Boolean(testMatch);
-    const brandSub = topbar.querySelector(".brand-sub");
-    if (isBeta && brandSub) brandSub.textContent = "Utility beta";
-    document.title = isBeta ? document.title.replace(/Škoda Utility|MySkodabb/, "Škoda Utility beta") : document.title;
-})();

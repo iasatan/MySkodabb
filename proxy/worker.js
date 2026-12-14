@@ -31,7 +31,7 @@ function withCors(upstream, origin = ALLOWED_ORIGIN) {
 async function fetchChargerCatalog(pathname) {
     try {
         const upstream = await fetch("https://olcsontoltok.hu/api" + pathname, {
-            headers: { "Accept": "application/json" }, redirect: "manual"
+            headers: { "Accept": "application/json", "User-Agent": "MySkodaBB/1.0" }, redirect: "manual"
         });
         if (upstream.status >= 300 && upstream.status < 400) {
             return new Response("Charger catalogue redirected unexpectedly", { status: 502, headers: corsHeaders("*") });
