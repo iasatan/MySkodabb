@@ -44,24 +44,65 @@ test("plan rejects invalid input", () => {
         consumption: { evKwhPer100Km: 20, fuelLitresPer100Km: 5 }, elecPrice: 50, fuelPrice: 600 }));
 });
 
-test("preconditioning adds grid cost once for heating or cooling without changing battery range", () => {
+test("grid and battery preconditioning change range and energy costs in opposite directions", () => {
     const input = {
-        distance: 100, roundTrip: true, battery: 50, batteryKwh: 20,
+        distance: 100, roundTrip: false, battery: 50, batteryKwh: 20,
         consumption: { evKwhPer100Km: 20, fuelLitresPer100Km: 5 }, elecPrice: 50, fuelPrice: 600
     };
     const baseline = planTrip(input);
-    for (const preconditioning of [{ outside: 1, target: 21 }, { outside: 31, target: 11 }]) {
-        const plan = planTrip({ ...input, preconditioning });
-        assert.equal(plan.preconditioning.kwh, 1);
-        assert.equal(plan.preconditioning.cost, 50);
-        assert.equal(plan.withoutCharging.totalCost, baseline.withoutCharging.totalCost + 50);
-        assert.equal(plan.withCharging.totalCost, baseline.withCharging.totalCost + 50);
-        assert.equal(plan.allElectric.cost, baseline.allElectric.cost + 50);
-        assert.equal(plan.allFuelCost, baseline.allFuelCost + 50);
-        assert.equal(plan.arrivalBattery, baseline.arrivalBattery);
+    for (const temperatures of [{ outside: 1, target: 21 }, { outside: 31, target: 11 }]) {
+        const grid = planTrip({ ...input, preconditioning: { ...temperatures, source: "grid" } });
+        const battery = planTrip({ ...input, preconditioning: { ...temperatures, source: "battery" } });
+        assert.equal(grid.preconditioning.kwh, 1);
+        assert.equal(grid.preconditioning.cost, 50);
+        assert.equal(grid.electricRate, 19);
+        assert.ok(grid.withoutCharging.electricKm > baseline.withoutCharging.electricKm);
+        assert.equal(grid.withCharging.chargeKwh, 9);
+        assert.ok(Math.abs(grid.allElectric.cost - (19 / 0.9 * 50 + 50)) < 1e-9);
+        assert.equal(battery.preconditioning.cost, 0);
+        assert.equal(battery.electricRate, 20);
+        assert.equal(battery.withoutCharging.electricKm, 45);
+        assert.equal(battery.withoutCharging.batteryKwhUsed, 10);
+        assert.equal(battery.withCharging.chargeKwh, 10);
+        assert.equal(battery.allElectric.kwh, 21);
+        assert.ok(Math.abs(battery.allFuelCost - baseline.allFuelCost - 50 / 0.9) < 1e-9);
     }
-    assert.equal(planTrip({ ...input, preconditioning: { outside: 21, target: 21 } }).preconditioning.kwh, 0);
-    assert.throws(() => planTrip({ ...input, preconditioning: { outside: 21, target: NaN } }));
+    assert.equal(planTrip({ ...input, preconditioning: { outside: 21, target: 21, source: "grid" } }).preconditioning.kwh, 0);
+    assert.throws(() => planTrip({ ...input, preconditioning: { outside: 21, target: NaN, source: "grid" } }));
+    assert.throws(() => planTrip({ ...input, preconditioning: { outside: 21, target: 20, source: "invalid" } }));
+});
+
+test("grid and battery preconditioning change arrival charge on a fully electric journey", () => {
+    const input = {
+        distance: 10, roundTrip: false, battery: 50, batteryKwh: 20,
+        consumption: { evKwhPer100Km: 20, fuelLitresPer100Km: 5 }, elecPrice: 50, fuelPrice: 600
+    };
+    const preconditioning = { outside: 1, target: 21 };
+    const baseline = planTrip(input);
+    const grid = planTrip({ ...input, preconditioning: { ...preconditioning, source: "grid" } });
+    const battery = planTrip({ ...input, preconditioning: { ...preconditioning, source: "battery" } });
+    assert.equal(baseline.arrivalBattery, 40);
+    assert.equal(grid.arrivalBattery, 45);
+    assert.equal(battery.arrivalBattery, 35);
+});
+
+test("preconditioning handles insufficient battery, short trips and round trips", () => {
+    const input = {
+        distance: 100, roundTrip: false, battery: 0, batteryKwh: 20,
+        consumption: { evKwhPer100Km: 20, fuelLitresPer100Km: 5 }, elecPrice: 50, fuelPrice: 600
+    };
+    const battery = planTrip({ ...input, preconditioning: { outside: 1, target: 21, source: "battery" } });
+    assert.equal(battery.withoutCharging, null);
+    assert.equal(battery.arrivalBattery, null);
+    assert.ok(battery.withCharging);
+    const impossible = planTrip({ ...input, batteryKwh: 0.5, preconditioning: { outside: 1, target: 21, source: "battery" } });
+    assert.equal(impossible.withCharging, null);
+    assert.equal(impossible.allFuelCost, null);
+    assert.equal(impossible.allElectric.exceedsBattery, true);
+    const grid = planTrip({ ...input, distance: 1, roundTrip: true, preconditioning: { outside: 1, target: 21, source: "grid" } });
+    assert.equal(grid.withoutCharging.electricKm, 0);
+    assert.equal(grid.preconditioning.savedKwh, 0.1);
+    assert.ok(grid.electricRate > 0);
 });
 
 function tripPage() {
@@ -77,7 +118,7 @@ function tripPage() {
     }
     for (const [id, value] of Object.entries({
         "trip-speed": "70", "trip-battery": "100", "trip-fuel-price": "600",
-        "trip-elec-price": "50", "trip-target-temperature": "21"
+        "trip-elec-price": "50", "trip-target-temperature": "21", "trip-precondition-source": "grid"
     })) element(id).value = value;
     let routeCalls = 0;
     const context = vm.createContext({
@@ -143,4 +184,23 @@ test("manual speed entered before route lookup and preconditioning are respected
     assert.equal(app.element("trip-speed").value, "80");
     const costRow = app.element("trip-results").children[0].children[2];
     assert.match(costRow.children[1].textContent, /1 kWh/);
+    app.element("trip-precondition-source").value = "battery";
+    app.element("trip-precondition-source").listeners.change();
+    const batteryRow = app.element("trip-results").children[0].children[2];
+    assert.match(batteryRow.children[0].textContent, /trip_precondition_battery_result/);
+    assert.match(batteryRow.children[1].textContent, /1 kWh/);
+    assert.equal(app.routeCalls(), 1);
+});
+
+test("insufficient battery is shown without hiding the full-charge scenario", async () => {
+    const app = tripPage();
+    app.element("trip-distance").value = "100";
+    app.element("trip-temperature").value = "1";
+    app.element("trip-battery").value = "0";
+    app.element("trip-precondition").checked = true;
+    app.element("trip-precondition-source").value = "battery";
+    await app.run("tripCalculate()");
+    const results = app.element("trip-results").children;
+    assert.match(results[1].children[1].textContent, /trip_precondition_insufficient/);
+    assert.match(results[2].children[1].children[0].children[0].textContent, /trip_electric_km/);
 });

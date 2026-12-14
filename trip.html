@@ -52,6 +52,11 @@
             <label><input id="trip-precondition" type="checkbox" /> <span data-i18n="trip_precondition">Előklimatizálás indulás előtt</span></label>
             <label for="trip-target-temperature" data-i18n="trip_target_temperature">Kívánt utastér-hőmérséklet (°C)</label>
             <input id="trip-target-temperature" type="number" step="any" inputmode="decimal" value="21" aria-describedby="trip-precondition-hint" />
+            <label for="trip-precondition-source" data-i18n="trip_precondition_source">Előklimatizálás energiaforrása</label>
+            <select id="trip-precondition-source" aria-describedby="trip-precondition-hint">
+                <option value="grid" data-i18n="trip_precondition_grid">Hálózatról</option>
+                <option value="battery" data-i18n="trip_precondition_battery">Akkumulátorról</option>
+            </select>
             <p class="hint" id="trip-precondition-hint" data-i18n="trip_precondition_hint"></p>
         </div>
         <div class="field">

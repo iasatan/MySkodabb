@@ -43,7 +43,7 @@
 
     function scenario(distance, storedKwh, consumption, prices) {
         const evKwhPerKm = consumption.evKwhPer100Km / 100;
-        const electricKm = Math.min(distance, storedKwh / evKwhPerKm);
+        const electricKm = evKwhPerKm === 0 ? distance : Math.min(distance, storedKwh / evKwhPerKm);
         const fuelKm = distance - electricKm;
         const fuelLitres = fuelKm * consumption.fuelLitresPer100Km / 100;
         return { electricKm, fuelKm, fuelLitres, fuelCost: fuelLitres * prices.fuelPrice, electricKwh: electricKm * evKwhPerKm };
@@ -52,29 +52,43 @@
     function planTrip({ distance, roundTrip, battery, batteryKwh, consumption, elecPrice, fuelPrice, preconditioning = null }) {
         const values = [distance, battery, batteryKwh, elecPrice, fuelPrice];
         if (!values.every(value => Number.isFinite(value) && value >= 0) || battery > 100 || batteryKwh <= 0) throw new Error("input");
-        if (preconditioning && ![preconditioning.outside, preconditioning.target].every(Number.isFinite)) throw new Error("input");
+        if (preconditioning && (!["grid", "battery"].includes(preconditioning.source) ||
+            ![preconditioning.outside, preconditioning.target].every(Number.isFinite))) throw new Error("input");
         const preconditionKwh = preconditioning
             ? Math.abs(preconditioning.target - preconditioning.outside) * PRECONDITION_KWH_PER_DEGREE : 0;
-        const preconditionCost = preconditionKwh * elecPrice;
+        const fromGrid = preconditioning?.source === "grid";
+        const preconditionCost = fromGrid ? preconditionKwh * elecPrice : 0;
+        const batteryPreconditionKwh = preconditioning?.source === "battery" ? preconditionKwh : 0;
         const totalDistance = roundTrip ? distance * 2 : distance;
+        const savedKwh = fromGrid ? Math.min(preconditionKwh, distance * consumption.evKwhPer100Km / 200) : 0;
+        const adjustedConsumption = {
+            ...consumption,
+            evKwhPer100Km: totalDistance > 0
+                ? (totalDistance * consumption.evKwhPer100Km / 100 - savedKwh) / totalDistance * 100
+                : consumption.evKwhPer100Km
+        };
         const prices = { elecPrice, fuelPrice };
         const stored = batteryKwh * battery / 100;
-        const current = scenario(totalDistance, stored, consumption, prices);
-        const charged = scenario(totalDistance, batteryKwh, consumption, prices);
-        const chargeKwh = Math.max(0, charged.electricKwh - stored);
+        const current = stored >= batteryPreconditionKwh
+            ? scenario(totalDistance, stored - batteryPreconditionKwh, adjustedConsumption, prices) : null;
+        const charged = batteryKwh >= batteryPreconditionKwh
+            ? scenario(totalDistance, batteryKwh - batteryPreconditionKwh, adjustedConsumption, prices) : null;
+        const chargeKwh = charged ? Math.max(0, charged.electricKwh + batteryPreconditionKwh - stored) : 0;
         const chargeCost = chargeKwh / CHARGING_EFFICIENCY * elecPrice;
-        const evKwhPerKm = consumption.evKwhPer100Km / 100;
-        const allElectricKwh = totalDistance * evKwhPerKm;
+        const allElectricKwh = totalDistance * adjustedConsumption.evKwhPer100Km / 100 + batteryPreconditionKwh;
         const allElectricCost = allElectricKwh / CHARGING_EFFICIENCY * elecPrice + preconditionCost;
-        const allFuelCost = totalDistance * consumption.fuelLitresPer100Km / 100 * fuelPrice + preconditionCost;
+        const allFuelCost = batteryPreconditionKwh <= batteryKwh
+            ? totalDistance * consumption.fuelLitresPer100Km / 100 * fuelPrice + preconditionCost +
+                batteryPreconditionKwh / CHARGING_EFFICIENCY * elecPrice : null;
         return {
             totalDistance,
-            preconditioning: { kwh: preconditionKwh, cost: preconditionCost },
-            withoutCharging: { ...current, chargeKwh: 0, energyCost: 0, totalCost: current.fuelCost + preconditionCost },
-            withCharging: { ...charged, chargeKwh, energyCost: chargeCost, totalCost: chargeCost + charged.fuelCost + preconditionCost },
+            electricRate: adjustedConsumption.evKwhPer100Km,
+            preconditioning: { source: preconditioning?.source ?? null, kwh: preconditionKwh, cost: preconditionCost, savedKwh },
+            withoutCharging: current && { ...current, batteryKwhUsed: current.electricKwh + batteryPreconditionKwh, chargeKwh: 0, energyCost: 0, totalCost: current.fuelCost + preconditionCost },
+            withCharging: charged && { ...charged, batteryKwhUsed: charged.electricKwh + batteryPreconditionKwh, chargeKwh, energyCost: chargeCost, totalCost: chargeCost + charged.fuelCost + preconditionCost },
             allElectric: { kwh: allElectricKwh, cost: allElectricCost, exceedsBattery: allElectricKwh > batteryKwh },
             allFuelCost,
-            arrivalBattery: Math.max(0, (stored - current.electricKwh) / batteryKwh * 100)
+            arrivalBattery: current ? Math.max(0, (stored - batteryPreconditionKwh - current.electricKwh) / batteryKwh * 100) : null
         };
     }
 

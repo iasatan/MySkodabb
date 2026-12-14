@@ -1,5 +1,5 @@
 const tripSettings = loadSkodaSettings();
-const tripEl = Object.fromEntries(["origin", "destination", "distance", "round", "speed", "temperature", "precondition", "target-temperature", "battery", "fuel-price", "elec-price"]
+const tripEl = Object.fromEntries(["origin", "destination", "distance", "round", "speed", "temperature", "precondition", "precondition-source", "target-temperature", "battery", "fuel-price", "elec-price"]
     .map(name => [name, document.getElementById(`trip-${name}`)]));
 const tripForm = document.getElementById("trip-form");
 const tripStatus = document.getElementById("trip-status");
@@ -88,10 +88,18 @@ function tripScenario(titleKey, scenario, totalDistance) {
     const section = document.createElement("section");
     const heading = document.createElement("h3");
     heading.textContent = t(titleKey);
+    if (!scenario) {
+        const warning = document.createElement("p");
+        warning.className = "hint error";
+        warning.textContent = t("trip_precondition_insufficient");
+        section.append(heading, warning);
+        return section;
+    }
     const list = document.createElement("dl");
     list.className = "charger-metrics";
     list.append(
         tripRow(t("trip_electric_km"), `${tripNumber(scenario.electricKm)} km (${tripNumber(scenario.electricKwh)} kWh)`),
+        tripRow(t("trip_battery_used"), `${tripNumber(scenario.batteryKwhUsed)} kWh`),
         tripRow(t("trip_fuel_km"), `${tripNumber(scenario.fuelKm)} km (${tripNumber(scenario.fuelLitres)} l)`),
         tripRow(t("trip_fuel_cost"), tripMoney(scenario.fuelCost)),
         tripRow(t("trip_charge_cost"), `${tripMoney(scenario.energyCost)}${scenario.chargeKwh ? ` (${tripNumber(scenario.chargeKwh)} kWh)` : ""}`),
@@ -105,12 +113,17 @@ function tripScenario(titleKey, scenario, totalDistance) {
 function tripRender(plan, speed) {
     const summary = document.createElement("dl");
     summary.className = "charger-metrics";
+    const energy = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }).format(plan.preconditioning.kwh);
+    const preconditionLabel = plan.preconditioning.source === "battery" ? "trip_precondition_battery_result" : "trip_precondition_grid_result";
+    const preconditionValue = plan.preconditioning.source === "battery"
+        ? `${energy} kWh` : `${tripMoney(plan.preconditioning.cost)} (${energy} kWh)`;
     summary.append(
         tripRow(t("trip_total_distance"), `${tripNumber(plan.totalDistance)} km`),
         tripRow(t("trip_duration"), `${tripNumber(plan.totalDistance / speed * 60)} min`),
-        tripRow(t("trip_precondition_cost"), `${tripMoney(plan.preconditioning.cost)} (${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }).format(plan.preconditioning.kwh)} kWh)`),
-        tripRow(t("trip_arrival"), `${tripNumber(plan.arrivalBattery)}%`),
-        tripRow(t("trip_all_fuel"), tripMoney(plan.allFuelCost)),
+        tripRow(t(preconditionLabel), preconditionValue),
+        tripRow(t("trip_electric_rate"), `${tripNumber(plan.electricRate)} kWh/100 km`),
+        tripRow(t("trip_arrival"), plan.arrivalBattery === null ? t("trip_unavailable") : `${tripNumber(plan.arrivalBattery)}%`),
+        tripRow(t("trip_all_fuel"), plan.allFuelCost === null ? t("trip_unavailable") : tripMoney(plan.allFuelCost)),
         tripRow(t("trip_all_electric"), tripMoney(plan.allElectric.cost) + (plan.allElectric.exceedsBattery ? ` (${t("trip_all_electric_over")})` : ""))
     );
     tripResults.replaceChildren(summary,
@@ -151,7 +164,7 @@ async function tripCalculate(reuseRoute = false) {
             distance, roundTrip: tripEl.round.checked, battery: Number(tripEl.battery.value), batteryKwh: tripSettings.batteryKwh,
             consumption, elecPrice: Number(tripEl["elec-price"].value), fuelPrice: Number(tripEl["fuel-price"].value),
             preconditioning: tripEl.precondition.checked
-                ? { outside: temperature, target: Number(tripEl["target-temperature"].value) } : null
+                ? { outside: temperature, target: Number(tripEl["target-temperature"].value), source: tripEl["precondition-source"].value } : null
         });
         const rates = { ev: tripNumber(consumption.evKwhPer100Km), fuel: tripNumber(consumption.fuelLitresPer100Km) };
         tripConsumptionHint.textContent = consumption.source === "history"
@@ -169,6 +182,10 @@ async function tripCalculate(reuseRoute = false) {
 tripForm.addEventListener("submit", event => {
     event.preventDefault();
     tripCalculate();
+});
+
+tripEl["precondition-source"].addEventListener("change", () => {
+    if (tripCalculated) void tripCalculate(true);
 });
 
 tripEl.speed.addEventListener("input", () => {
