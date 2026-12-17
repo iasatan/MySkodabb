@@ -52,7 +52,7 @@ test("refresh renders actual changes and explains when snapshots cannot be compa
         return { ok: true, json: async () => source };
     });
     const element = () => ({ children: [], append(...children) { this.children.push(...children); },
-        replaceChildren(...children) { this.children = children; } });
+        replaceChildren(...children) { this.children = children; }, addEventListener() {} });
     context.document.createElement = element;
     context.formatNumber = String;
     context.changesElement = element();
@@ -64,17 +64,46 @@ test("refresh renders actual changes and explains when snapshots cannot be compa
     amount = 150;
     await context.loadChargerCatalog(true);
     assert.equal(context.changesElement.children.length, 2);
-    const [countyHeading, ...sections] = context.changesElement.children[1].children;
-    assert.equal(countyHeading.textContent, "chargers_county_unknown");
-    assert.deepEqual(sections.map(section => section.children[0].textContent),
+    const [countySummary, ...sections] = context.changesElement.children[1].children;
+    assert.equal(countySummary.textContent, "chargers_county_unknown (4)");
+    const headings = sections.filter((_, index) => index % 2 === 0);
+    assert.deepEqual(headings.map(heading => heading.textContent),
         ["chargers_changes_added 1", "chargers_changes_removed 1", "chargers_changes_unavailable 1", "chargers_changes_prices 1"]);
-    assert.match(sections[3].children[1].children[0].children[0].children[0].textContent, /100.*150/);
+    const priceEntry = sections[7].children[0];
+    assert.equal(priceEntry.children[0].textContent, "Charger 1 [1]");
+    assert.match(priceEntry.children[1].children[0].textContent, /100.*150/);
     failPricing = true;
     await context.loadChargerCatalog(true);
     assert.equal(context.changesElement.children.at(-1).textContent, "chargers_changes_prices_unavailable");
     context.saveSkodaSettings = () => {};
     await context.loadChargerCatalog(true, { chargerTypes: ["CCS"], chargerCounties: [] });
     assert.equal(context.changesElement.children[1].textContent, "chargers_changes_selection");
+});
+
+test("charger details modal shows status, connectors and calculator/map actions", () => {
+    const { context } = downloadPage();
+    const element = () => ({ children: [], attributes: {}, append(...children) { this.children.push(...children); },
+        replaceChildren() { this.children = []; }, setAttribute(key, value) { this.attributes[key] = value; } });
+    context.document.createElement = element;
+    context.formatNumber = String;
+    context.parts = { title: element(), body: element(), close: element(), dialog: { showModal() { this.open = true; } } };
+    vm.runInContext(`Object.assign(chargerElements, { "charger-detail-title": parts.title, "charger-detail-body": parts.body,
+        "charger-detail-close": parts.close, "charger-detail-dialog": parts.dialog })`, context);
+    context.showChargerDetails(station(7, 19.05, { status: "broken", operatorName: "Op", pricePerKwh: 150,
+        connectors: [{ type: "CCS Type 2", powerKw: 50, pricePerKwh: 150 }, { type: "Unknown" }] }), { currency: "HUF" });
+    const [badges, list, , connectors, actions] = context.parts.body.children;
+    assert.equal(context.parts.dialog.open, true);
+    assert.equal(context.parts.title.textContent, "Charger 7");
+    assert.equal(badges.children[0].className, "charger-badge bad");
+    assert.equal(badges.children[0].textContent, "chargers_detail_broken");
+    assert.ok(list.children.some(group => group.children[1].textContent === "Op"));
+    assert.deepEqual(connectors.children.map(item => item.children.map(cell => cell.textContent.replace(/\s/g, " "))),
+        [["CCS Type 2", "50 kW", "HUF 150/kWh"], ["chargers_unknown", "\u2013", "chargers_price_unknown"]]);
+    assert.deepEqual(actions.children.map(link => link.textContent),
+        ["chargers_gross_calc", "chargers_detail_map", "chargers_detail_map_apple", "chargers_details"]);
+    assert.match(actions.children[0].href, /^gross\.html\?/);
+    assert.equal(actions.children[0].target, undefined);
+    assert.equal(actions.children[1].target, "_blank");
 });
 
 test("compact cache filters counties and connector types after pricing and keeps only needed data", () => {

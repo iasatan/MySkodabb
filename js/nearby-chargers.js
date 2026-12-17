@@ -2,7 +2,8 @@ const chargerElements = Object.fromEntries([
     "refresh-car", "refresh-catalog", "charger-vehicle-status", "charger-catalog-status", "charger-warning",
     "charger-filters", "charger-address", "charger-radius", "charger-reserve", "charger-connector", "charger-card-only", "charger-hybrid-only", "find-chargers",
     "charger-map", "charger-search-status", "charger-list", "charger-results-heading", "charger-method", "charger-hybrid-label",
-    "charger-refresh-dialog", "charger-refresh-form", "charger-refresh-cancel", "charger-types", "charger-counties", "charger-changes"
+    "charger-refresh-dialog", "charger-refresh-form", "charger-refresh-cancel",     "charger-types", "charger-counties", "charger-changes",
+        "charger-detail-dialog", "charger-detail-title", "charger-detail-body", "charger-detail-close"
 ].map(id => [id, document.getElementById(id)]));
 let chargerCatalog = null;
 let chargerCatalogPreferences = null;
@@ -136,52 +137,79 @@ async function setChargerCatalog(catalog, fetchedAt, source, persist = true, set
     return saved;
 }
 
-function chargerChangeDetails(charger, currencyCode) {
-    const money = new Intl.NumberFormat(getLocale(), { style: "currency", currency: currencyCode, maximumFractionDigits: 2 });
-    const price = value => typeof value === "number" ? `${money.format(value)}/kWh` : t("chargers_price_unknown");
-    const fee = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? money.format(value) : null;
+function showChargerDetails(charger, catalog) {
+    const money = value => new Intl.NumberFormat(getLocale(), { style: "currency", currency: catalog.currency, maximumFractionDigits: 2 }).format(value);
+    const validFee = value => typeof value === "number" && Number.isFinite(value) && value >= 0;
+    const element = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    };
+    chargerElements["charger-detail-title"].textContent = charger.name;
+    chargerElements["charger-detail-close"].setAttribute("aria-label", t("chargers_detail_close"));
+    const body = chargerElements["charger-detail-body"];
+    body.replaceChildren();
+    const broken = charger.status === "broken";
+    const status = broken ? "chargers_detail_broken" : charger.openNow === true ? "chargers_open"
+        : charger.openNow === false ? "chargers_detail_closed" : "chargers_unknown";
+    const badges = element("div", "charger-badges");
+    badges.append(
+        element("span", `charger-badge${broken || charger.openNow === false ? " bad" : charger.openNow === true ? " good" : ""}`, t(status)),
+        element("span", `charger-badge${charger.acceptsBankCard ? " good" : ""}`, t(charger.acceptsBankCard ? "chargers_card_yes" : "chargers_card_no")));
+    body.append(badges);
+    const hasPosition = NearbyChargers.validPosition({ latitude: charger.lat, longitude: charger.lng });
     const rows = [
-        ["chargers_detail_name", `${charger.name} [${charger.id}]`],
         ["chargers_detail_operator", charger.operatorName],
         ["chargers_detail_county", charger.county],
-        ["chargers_detail_location", NearbyChargers.validPosition({ latitude: charger.lat, longitude: charger.lng })
-            ? `${Number(charger.lat).toFixed(5)}, ${Number(charger.lng).toFixed(5)}` : null],
-        ["chargers_detail_status", [charger.status, charger.openNow === true ? t("chargers_open") : null].filter(Boolean).join(" \u00b7 ") || t("chargers_unknown")],
-        ["chargers_detail_card", t(charger.acceptsBankCard ? "chargers_card_yes" : "chargers_card_no")],
-        ["chargers_detail_connectors", (charger.connectors || []).map(connector =>
-            `${connector.type ?? "?"}${connector.powerKw ? ` ${formatNumber(connector.powerKw)} kW` : ""}: ${price(connector.pricePerKwh)}`).join("; ")
-            || (charger.pricePerKwh === undefined ? null : price(charger.pricePerKwh))],
-        ["chargers_detail_fees", [["chargers_start_fee", charger.extraFees?.startFee], ["chargers_card_hold", charger.extraFees?.startBlock],
-            ["chargers_idle_fee", charger.extraFees?.idle], ["chargers_parking_fee", charger.extraFees?.parking]]
-            .filter(([, value]) => fee(value) !== null).map(([key, value]) => `${t(key)}: ${fee(value)}`).join(" \u00b7 ") || t("chargers_fees_unknown")]
+        ["chargers_detail_location", hasPosition ? `${charger.lat}, ${charger.lng}` : null],
+        ["chargers_energy_price", validFee(charger.pricePerKwh) ? `${money(charger.pricePerKwh)}/kWh` : null],
+        ["chargers_start_fee", validFee(charger.extraFees?.startFee) ? money(charger.extraFees.startFee) : null],
+        ["chargers_card_hold", validFee(charger.extraFees?.startBlock) ? money(charger.extraFees.startBlock) : null],
+        ["chargers_idle_fee", validFee(charger.extraFees?.idle) ? money(charger.extraFees.idle) : null],
+        ["chargers_parking_fee", validFee(charger.extraFees?.parking) ? money(charger.extraFees.parking) : null],
+        ["chargers_detail_id", charger.id == null ? null : String(charger.id)]
     ];
-    const list = document.createElement("dl");
-    list.className = "charger-change-info";
+    const list = element("dl", "charger-detail-list");
     for (const [key, value] of rows) {
         if (!value) continue;
-        const term = document.createElement("dt");
-        term.textContent = t(key);
-        const description = document.createElement("dd");
-        description.textContent = value;
-        list.append(term, description);
+        const group = element("div");
+        group.append(element("dt", "", t(key)), element("dd", "", value));
+        list.append(group);
     }
-    if (NearbyChargers.validPosition({ latitude: charger.lat, longitude: charger.lng })) {
-        const links = document.createElement("div");
-        links.className = "link-row";
-        for (const [key, href] of [["chargers_detail_map", `https://www.google.com/maps/search/?api=1&query=${charger.lat},${charger.lng}`],
-            ["chargers_details", `https://elmob.hu/otpr?charger=${encodeURIComponent(charger.id)}`]]) {
-            const link = document.createElement("a");
-            link.href = href;
-            link.textContent = t(key);
+    body.append(list);
+    if (charger.connectors?.length) {
+        body.append(element("h3", "", t("chargers_detail_connectors")));
+        const items = element("ul", "charger-connectors");
+        for (const connector of charger.connectors) {
+            const item = element("li");
+            item.append(
+                element("strong", "", connector.type && connector.type !== "Unknown" ? connector.type : t("chargers_unknown")),
+                element("span", "", connector.powerKw ? `${formatNumber(connector.powerKw)} kW` : "\u2013"),
+                element("span", "", validFee(connector.pricePerKwh) ? `${money(connector.pricePerKwh)}/kWh` : t("chargers_price_unknown")));
+            items.append(item);
+        }
+        body.append(items);
+    }
+    const actions = [["chargers_gross_calc", GrossPrice.fromCharger(charger), false]];
+    if (hasPosition) {
+        actions.push(["chargers_detail_map", `https://www.google.com/maps/search/?api=1&query=${charger.lat},${charger.lng}`, true],
+            ["chargers_detail_map_apple", `https://maps.apple.com/?ll=${charger.lat},${charger.lng}&q=${encodeURIComponent(charger.name)}`, true]);
+    }
+    actions.push(["chargers_details", `https://elmob.hu/otpr?charger=${encodeURIComponent(charger.id)}`, true]);
+    const links = element("div", "charger-detail-actions");
+    for (const [key, href, external] of actions) {
+        const link = element("a", "btn", t(key));
+        link.href = href;
+        if (external) {
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            links.append(link);
         }
-        const wrapper = document.createElement("div");
-        wrapper.append(list, links);
-        return wrapper;
+        links.append(link);
     }
-    return list;
+    body.append(links);
+    body.scrollTop = 0;
+    chargerElements["charger-detail-dialog"].showModal();
 }
 
 function renderChargerChanges(previous, current, comparable) {
@@ -202,45 +230,67 @@ function renderChargerChanges(previous, current, comparable) {
     const name = charger => `${charger.name} [${charger.id}]`;
     const currency = new Intl.NumberFormat(getLocale(), { style: "currency", currency: current.currency, maximumFractionDigits: 2 });
     const formatPrices = prices => prices.map(price => price === null ? t("chargers_price_unknown") : `${currency.format(price)}/kWh`).join(", ");
-    const pricesComparable = previous.pricingAt && current.pricingAt;
-    const pricesDescribe = change =>
-        `${name(change.charger)} - ${[change.type, change.powerKw == null ? null : change.powerKw + " kW"].filter(Boolean).join(" ") || t("chargers_energy_price")}: ${formatPrices(change.before)} -> ${formatPrices(change.after)}`;
-    const countyOf = item => (item.charger ?? item).county || "";
-    const types = [["chargers_changes_added", changes.added, name], ["chargers_changes_removed", changes.removed, name]];
-    if (pricesComparable) {
-        types.push(["chargers_changes_unavailable", changes.unavailable, name]);
-        if (previous.currency === current.currency) types.push(["chargers_changes_prices", changes.prices, pricesDescribe]);
+    const describePrice = change =>
+        `${[change.type, change.powerKw == null ? null : change.powerKw + " kW"].filter(Boolean).join(" ") || t("chargers_energy_price")}: ${formatPrices(change.before)} \u2192 ${formatPrices(change.after)}`;
+    const pricesComparable = previous.pricingAt && current.pricingAt && previous.currency === current.currency;
+    const groups = [["chargers_changes_added", changes.added], ["chargers_changes_removed", changes.removed]];
+    if (previous.pricingAt && current.pricingAt) groups.push(["chargers_changes_unavailable", changes.unavailable]);
+    if (pricesComparable) groups.push(["chargers_changes_prices", changes.prices]);
+    const noCounty = t("chargers_county_unknown");
+    const counties = new Map();
+    for (const [key, items] of groups) {
+        for (const item of items) {
+            const charger = item.charger ?? item;
+            const county = charger.county || noCounty;
+            if (!counties.has(county)) counties.set(county, new Map());
+            const byType = counties.get(county);
+            if (!byType.has(key)) byType.set(key, new Map());
+            const byCharger = byType.get(key);
+            if (!byCharger.has(charger.id)) byCharger.set(charger.id, { charger, items: [] });
+            byCharger.get(charger.id).items.push(item);
+        }
     }
-    const counties = [...new Set([...changes.added, ...changes.removed, ...changes.unavailable, ...changes.prices].map(countyOf))]
-        .sort((first, second) => (first === "") - (second === "") || first.localeCompare(second, getLocale()));
-    for (const county of counties) {
-        const group = document.createElement("section");
-        const countyHeading = document.createElement("h3");
-        countyHeading.textContent = county || t("chargers_county_unknown");
-        group.append(countyHeading);
-        for (const [key, allItems, describe] of types) {
-            const items = allItems.filter(item => countyOf(item) === county);
-            if (!items.length) continue;
-            const details = document.createElement("details");
-            const summary = document.createElement("summary");
-            summary.textContent = t(key, { count: items.length });
+    const sortedCounties = [...counties.keys()].sort((first, second) =>
+        (first === noCounty) - (second === noCounty) || first.localeCompare(second, getLocale()));
+    if (!sortedCounties.length) message("chargers_changes_none");
+    for (const county of sortedCounties) {
+        const byType = counties.get(county);
+        let total = 0;
+        for (const byCharger of byType.values()) total += byCharger.size;
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = `${county} (${total})`;
+        details.append(summary);
+        for (const [key] of groups) {
+            const byCharger = byType.get(key);
+            if (!byCharger) continue;
+            const typeHeading = document.createElement("h3");
+            typeHeading.textContent = t(key, { count: byCharger.size });
             const list = document.createElement("ul");
-            for (const item of items) {
+            for (const { charger, items } of byCharger.values()) {
                 const entry = document.createElement("li");
-                const detail = document.createElement("details");
-                detail.className = "charger-change-detail";
-                const label = document.createElement("summary");
-                label.textContent = describe(item);
-                detail.append(label, chargerChangeDetails(item.charger ?? item, current.currency));
-                entry.append(detail);
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "charger-change-link";
+                button.textContent = name(charger);
+                button.addEventListener("click", () => showChargerDetails(charger, current));
+                entry.append(button);
+                if (key === "chargers_changes_prices") {
+                    const lines = document.createElement("ul");
+                    for (const change of items) {
+                        const line = document.createElement("li");
+                        line.textContent = describePrice(change);
+                        lines.append(line);
+                    }
+                    entry.append(lines);
+                }
                 list.append(entry);
             }
-            details.append(summary, list);
-            group.append(details);
+            details.append(typeHeading, list);
         }
-        container.append(group);
+        container.append(details);
     }
-    if (!pricesComparable || previous.currency !== current.currency) message("chargers_changes_prices_unavailable");
+    if (!pricesComparable) message("chargers_changes_prices_unavailable");
 }
 
 async function loadChargerCatalog(forceRefresh = false, preferences = null) {
@@ -603,6 +653,10 @@ chargerElements["refresh-car"].addEventListener("click", () => chargerAction(asy
 }));
 chargerElements["refresh-catalog"].addEventListener("click", openChargerRefreshDialog);
 chargerElements["charger-refresh-cancel"].addEventListener("click", () => chargerElements["charger-refresh-dialog"].close());
+chargerElements["charger-detail-close"].addEventListener("click", () => chargerElements["charger-detail-dialog"].close());
+chargerElements["charger-detail-dialog"].addEventListener("click", event => {
+    if (event.target === chargerElements["charger-detail-dialog"]) chargerElements["charger-detail-dialog"].close();
+});
 chargerElements["charger-refresh-form"].addEventListener("submit", event => {
     event.preventDefault();
     const selected = id => [...chargerElements[id].querySelectorAll("input:checked")].map(input => input.value);
