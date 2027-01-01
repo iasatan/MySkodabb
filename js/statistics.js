@@ -19,7 +19,7 @@ Object.assign(TRANSLATIONS.en, {
     stats_factor_status: "{count} trips · {distance} km", stats_factor_empty: "No matching trips in this date range.",
     stats_factor_method: "Averages are distance-weighted within each group. Empty groups or missing measurements have no consumption value. Speed is the exported trip average; time of day is the recorded trip-end time. No-fuel/fuel-used groups require recorded fuel consumption. These are observed patterns, not isolated effects of a single factor.",
     stats_title: "Trip statistics", stats_upload: "Upload trip CSV", stats_empty: "No file selected.",
-    stats_from: "From", stats_to: "To", stats_reset: "All dates", stats_trips: "Trips", stats_distance: "Distance",
+    stats_from: "From", stats_to: "To", stats_reset: "All dates", stats_reading_table: "Saved readings", stats_trips: "Trips", stats_distance: "Distance",
     stats_time: "Driving time", stats_speed: "Average speed", stats_electric: "Electric consumption", stats_fuel: "Fuel consumption",
     stats_active_days: "Active days", stats_electric_only: "Distance without fuel", stats_monthly_distance: "Monthly distance",
     stats_monthly_consumption: "Monthly consumption", stats_lengths: "Trip lengths", stats_costs: "Costs",
@@ -55,7 +55,7 @@ Object.assign(TRANSLATIONS.hu, {
     stats_factor_status: "{count} utazás · {distance} km", stats_factor_empty: "Nincs megfelelő utazás ebben az időszakban.",
     stats_factor_method: "Az átlagok csoportonként távolsággal súlyozottak. Üres csoportoknál vagy hiányzó mérésnél nincs fogyasztási érték. A sebesség az exportált utazási átlag; a napszak a rögzített befejezési időből származik. A benzines és benzin nélküli csoportokhoz rögzített üzemanyag-fogyasztás szükséges. Ezek megfigyelt összefüggések, nem egyetlen tényező elkülönített hatásai.",
     stats_title: "Utazási statisztikák", stats_upload: "Utazási CSV feltöltése", stats_empty: "Nincs kiválasztott fájl.",
-    stats_from: "Ettől", stats_to: "Eddig", stats_reset: "Összes dátum", stats_trips: "Utazások", stats_distance: "Távolság",
+    stats_from: "Ettől", stats_to: "Eddig", stats_reset: "Összes dátum", stats_reading_table: "Mentett mérések", stats_trips: "Utazások", stats_distance: "Távolság",
     stats_time: "Menetidő", stats_speed: "Átlagsebesség", stats_electric: "Elektromos fogyasztás", stats_fuel: "Üzemanyag-fogyasztás",
     stats_active_days: "Aktív napok", stats_electric_only: "Benzin nélküli távolság", stats_monthly_distance: "Havi távolság",
     stats_monthly_consumption: "Havi fogyasztás", stats_lengths: "Utazások hossza", stats_costs: "Költségek",
@@ -169,11 +169,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 type: "line", data: {
                     labels: chronological.map(reading => new Date(reading.fetchedAt).toLocaleString(getLocale())),
                     datasets: vins.flatMap(vin => [
-                        { label: `${vin} kWh/100 km`, data: chronological.map(reading => reading.vin === vin ? reading.electric : null), borderColor: "#138158", yAxisID: "y", spanGaps: true },
-                        { label: `${vin} l/100 km`, data: chronological.map(reading => reading.vin === vin ? reading.fuel : null), borderColor: "#c16c22", yAxisID: "fuel", spanGaps: true }
+                        { label: `${vins.length > 1 ? vin + " " : ""}kWh/100 km`, data: chronological.map(reading => reading.vin === vin ? reading.electric : null), borderColor: "#138158", yAxisID: "y", spanGaps: true },
+                        { label: `${vins.length > 1 ? vin + " " : ""}l/100 km`, data: chronological.map(reading => reading.vin === vin ? reading.fuel : null), borderColor: "#c16c22", yAxisID: "fuel", spanGaps: true }
                     ])
                 }, options: { responsive: true, maintainAspectRatio: false, animation: false, locale: getLocale(),
-                    scales: { y: { beginAtZero: true, title: { display: true, text: "kWh/100 km" } },
+                    elements: { point: { radius: 2, hitRadius: 10, hoverRadius: 4 } },
+                    plugins: { tooltip: { mode: "index", intersect: false } },
+                    scales: { x: { ticks: { maxTicksLimit: 4, minRotation: 0, maxRotation: 0,
+                        callback: value => new Date(chronological[value].fetchedAt).toLocaleDateString(getLocale()) } },
+                        y: { beginAtZero: true, title: { display: true, text: "kWh/100 km" } },
                         fuel: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: "l/100 km" } } } }
             });
         } catch (error) {

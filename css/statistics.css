@@ -28,6 +28,8 @@
 .statistics-page summary:hover { background: #edf2ef; }
 .statistics-page summary:focus-visible { outline: 2px solid var(--emerald); outline-offset: 3px; }
 .chart-frame { position: relative; height: 260px; background: #fff; padding: .75rem; }
+#reading-chart-frame { height: 360px; }
+.reading-table { margin-top: .75rem; }
 .factor-chart-frame { height: 320px; margin: 1rem 0; }
 .cost-summary { border-top: 1px solid #cdd6d2; }
 .cost-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .65rem 0; border-bottom: 1px solid #cdd6d2; }
@@ -53,5 +55,7 @@
     .statistics-metric { padding: .85rem; }
     .statistics-metric dd { font-size: 1.2rem; }
     .statistics-filters .field { flex: 1 1 135px; }
+    .statistics-filters .link-btn { flex-basis: 100%; text-align: left; margin-bottom: 0; }
     .chart-frame { height: 240px; }
+    #reading-chart-frame { height: 320px; }
 }
