@@ -37,10 +37,13 @@
         </div>
         <output id="reading-status" class="note" aria-live="polite"></output>
         <div id="reading-chart-frame" class="chart-frame" hidden><canvas id="reading-chart" role="img" data-i18n-aria="consumption_history_title"></canvas></div>
-        <section class="table-scroll" tabindex="0" data-i18n-aria="consumption_history_title">
-            <table><thead><tr><th scope="col" data-i18n="consumption_recorded_at">Fetched at</th><th scope="col">VIN</th><th scope="col" data-i18n="card_odometer">Odometer</th><th scope="col">kWh/100 km</th><th scope="col">l/100 km</th></tr></thead><tbody id="reading-rows"></tbody></table>
-        </section>
-        <div class="table-pagination"><button type="button" id="previous-readings" class="link-btn" data-i18n-aria="stats_previous">&larr;</button><span id="reading-page-status" class="hint" aria-live="polite"></span><button type="button" id="next-readings" class="link-btn" data-i18n-aria="stats_next">&rarr;</button></div>
+        <details class="reading-table">
+            <summary><h2 data-i18n="stats_reading_table">Saved readings</h2></summary>
+            <section class="table-scroll" tabindex="0" data-i18n-aria="consumption_history_title">
+                <table><thead><tr><th scope="col" data-i18n="consumption_recorded_at">Fetched at</th><th scope="col">VIN</th><th scope="col" data-i18n="card_odometer">Odometer</th><th scope="col">kWh/100 km</th><th scope="col">l/100 km</th></tr></thead><tbody id="reading-rows"></tbody></table>
+            </section>
+            <div class="table-pagination"><button type="button" id="previous-readings" class="link-btn" data-i18n-aria="stats_previous">&larr;</button><span id="reading-page-status" class="hint" aria-live="polite"></span><button type="button" id="next-readings" class="link-btn" data-i18n-aria="stats_next">&rarr;</button></div>
+        </details>
     </details>
     <details id="statistics-controls" class="statistics-section" open>
         <summary><h2 data-i18n="stats_import_filters">CSV upload and date range</h2></summary>
